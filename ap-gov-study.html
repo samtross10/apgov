@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Gov · Study Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#f5f0e8; --ink-dim:#b8ad97; --bg:#0d1117; --bg2:#161b24; --bg3:#1e2530;
+  --gold:#c9a84c; --gold-light:#e2c87a; --red:#b94a4a; --green:#4a9b6f;
+  --border:rgba(201,168,76,0.18); --radius:10px;
+  --u1:#7b6cf0; --u2:#4a7db9; --u3:#4a9b6f; --u4:#c9774a; --u5:#b94a7b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* ── Header ── */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--gold);letter-spacing:.02em;white-space:nowrap}
+.logo span{color:var(--ink-dim);font-weight:400;font-size:.85rem;margin-left:.5rem}
+.main-nav{display:flex;gap:.25rem;overflow-x:auto}
+.nav-btn{background:transparent;border:1px solid transparent;color:var(--ink-dim);padding:.35rem .85rem;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;transition:all .15s;white-space:nowrap}
+.nav-btn:hover{color:var(--ink);border-color:var(--border)}
+.nav-btn.active{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold)}
+
+/* ── Pages ── */
+.page{display:none;padding:1.2rem 1.5rem 3rem}
+.page.active{display:block}
+
+/* ── Filter bar ── */
+.filter-bar{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;align-items:center}
+.chip{background:var(--bg2);border:1px solid var(--border);color:var(--ink-dim);padding:.3rem .85rem;border-radius:100px;cursor:pointer;font-size:.75rem;font-weight:500;transition:all .15s;white-space:nowrap}
+.chip:hover{color:var(--ink)}
+.chip.active{color:#fff;font-weight:600}
+.chip[data-unit="all"].active{background:var(--gold);border-color:var(--gold);color:#0d1117}
+.chip[data-unit="u1"].active{background:var(--u1);border-color:var(--u1)}
+.chip[data-unit="u2"].active{background:var(--u2);border-color:var(--u2)}
+.chip[data-unit="u3"].active{background:var(--u3);border-color:var(--u3)}
+.chip[data-unit="u4"].active{background:var(--u4);border-color:var(--u4)}
+.chip[data-unit="u5"].active{background:var(--u5);border-color:var(--u5)}
+.chip[data-unit="docs"].active,.chip[data-unit="cases"].active,.chip[data-unit="terms"].active{background:var(--gold);border-color:var(--gold);color:#0d1117}
+
+/* Unit dot */
+.udot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.35rem;flex-shrink:0}
+.u1-dot{background:var(--u1)} .u2-dot{background:var(--u2)} .u3-dot{background:var(--u3)}
+.u4-dot{background:var(--u4)} .u5-dot{background:var(--u5)}
+
+/* ── Browse ── */
+.section-heading{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--ink-dim);margin:1.2rem 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem}
+.section-heading span{font-size:.68rem;font-weight:500;color:var(--gold);font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.85rem}
+.browse-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;cursor:pointer;transition:border-color .15s,transform .15s;border-left:3px solid transparent}
+.browse-card:hover{transform:translateY(-2px)}
+.browse-card[data-unit="u1"]{border-left-color:var(--u1)} .browse-card[data-unit="u2"]{border-left-color:var(--u2)}
+.browse-card[data-unit="u3"]{border-left-color:var(--u3)} .browse-card[data-unit="u4"]{border-left-color:var(--u4)}
+.browse-card[data-unit="u5"]{border-left-color:var(--u5)}
+.browse-card .tag{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.35rem}
+.browse-card h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;margin-bottom:.25rem}
+.browse-card .meta{font-size:.74rem;color:var(--ink-dim);margin-bottom:.55rem}
+.browse-card p{font-size:.8rem;line-height:1.55;color:var(--ink-dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.browse-card .kws{margin-top:.65rem;display:flex;flex-wrap:wrap;gap:.3rem}
+.kw{font-size:.65rem;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);color:var(--gold-light);padding:.15rem .45rem;border-radius:100px}
+.mastered-badge{font-size:.65rem;background:rgba(74,155,111,.15);border:1px solid rgba(74,155,111,.3);color:#7dcba0;padding:.15rem .45rem;border-radius:100px;margin-left:auto}
+
+/* ── Glossary ── */
+.search-wrap{position:relative;margin-bottom:1rem}
+.search-wrap input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--ink);padding:.7rem 1rem .7rem 2.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .15s}
+.search-wrap input:focus{border-color:var(--gold)}
+.search-wrap input::placeholder{color:var(--ink-dim)}
+.search-icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--ink-dim);pointer-events:none}
+.terms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.75rem}
+.term-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;border-left:3px solid transparent;transition:border-color .15s}
+.term-card[data-unit="u1"]{border-left-color:var(--u1)} .term-card[data-unit="u2"]{border-left-color:var(--u2)}
+.term-card[data-unit="u3"]{border-left-color:var(--u3)} .term-card[data-unit="u4"]{border-left-color:var(--u4)}
+.term-card[data-unit="u5"]{border-left-color:var(--u5)}
+.term-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.term-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;line-height:1.2}
+.term-unit{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-dim)}
+.term-def{font-size:.8rem;line-height:1.58;color:var(--ink-dim);margin-bottom:.5rem}
+.term-example{font-size:.75rem;line-height:1.5;color:rgba(201,168,76,.7);font-style:italic;border-left:2px solid rgba(201,168,76,.2);padding-left:.6rem;margin-bottom:.5rem}
+.star-btn{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--ink-dim);transition:color .15s;flex-shrink:0;padding:.1rem}
+.star-btn.on{color:var(--gold)}
+.star-btn:hover{color:var(--gold)}
+.terms-count{font-size:.78rem;color:var(--ink-dim);margin-bottom:.8rem}
+.terms-count strong{color:var(--gold)}
+
+/* ── Flashcards ── */
+.fc-controls-top{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.fc-toggle{background:var(--bg2);border:1px solid var(--border);color:var(--ink-dim);padding:.3rem .75rem;border-radius:6px;cursor:pointer;font-size:.75rem;transition:all .15s}
+.fc-toggle:hover{color:var(--ink)} .fc-toggle.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.1)}
+.flashcard-area{display:flex;flex-direction:column;align-items:center}
+.progress-bar-wrap{width:100%;max-width:580px;margin-bottom:1rem}
+.progress-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink-dim);margin-bottom:.3rem}
+.progress-bar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s}
+.flashcard-scene{width:100%;max-width:580px;height:300px;perspective:1200px;cursor:pointer}
+.flashcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.flashcard-inner.flipped{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg2);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.8rem;text-align:center}
+.flashcard-face.back{transform:rotateY(180deg);background:var(--bg3)}
+.fc-unit-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.flashcard-face .fc-tag{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.6rem}
+.flashcard-face h2{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;line-height:1.3;margin-bottom:.4rem}
+.flashcard-face .fc-meta{font-size:.74rem;color:var(--ink-dim);margin-bottom:.6rem}
+.flashcard-face p{font-size:.82rem;line-height:1.6;color:var(--ink-dim);max-width:460px}
+.flip-hint{font-size:.7rem;color:var(--ink-dim);margin-top:.9rem;opacity:.6}
+.fc-nav-row{display:flex;gap:.8rem;margin-top:1.2rem;align-items:center}
+.fc-btn{background:var(--bg2);border:1px solid var(--border);color:var(--ink);padding:.5rem 1.2rem;border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;transition:all .15s}
+.fc-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.fc-btn:disabled{opacity:.3;cursor:not-allowed}
+.fc-counter{font-size:.8rem;color:var(--ink-dim);min-width:56px;text-align:center}
+.fc-mastery-row{display:flex;gap:.6rem;margin-top:.8rem}
+.fc-got-it{background:rgba(74,155,111,.12);border:1px solid rgba(74,155,111,.35);color:#7dcba0;padding:.45rem 1rem;border-radius:7px;cursor:pointer;font-size:.78rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.fc-got-it:hover{background:rgba(74,155,111,.2)}
+.fc-still-learning{background:rgba(185,74,74,.1);border:1px solid rgba(185,74,74,.3);color:#e08080;padding:.45rem 1rem;border-radius:7px;cursor:pointer;font-size:.78rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.fc-still-learning:hover{background:rgba(185,74,74,.18)}
+.fc-empty{text-align:center;padding:3rem 1rem;color:var(--ink-dim);font-size:.88rem}
+.fc-empty strong{display:block;font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--green);margin-bottom:.5rem}
+
+/* ── Quiz ── */
+.quiz-area{max-width:660px;margin:0 auto}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;gap:1rem}
+.quiz-score-display{font-size:.8rem;color:var(--ink-dim);white-space:nowrap}
+.quiz-score-display strong{color:var(--gold)}
+.quiz-question-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.6rem;margin-bottom:.8rem}
+.quiz-stimulus{background:var(--bg3);border-left:3px solid var(--gold);padding:.8rem 1rem;margin-bottom:1rem;border-radius:0 6px 6px 0;font-size:.82rem;line-height:1.6;font-style:italic;color:var(--ink-dim)}
+.quiz-stimulus-source{display:block;font-style:normal;font-size:.7rem;color:var(--gold);margin-top:.4rem;font-weight:600}
+.quiz-q-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.7rem}
+.quiz-q-text{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{background:var(--bg3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:.75rem 1rem;cursor:pointer;font-size:.84rem;line-height:1.5;text-align:left;color:var(--ink);font-family:'DM Sans',sans-serif;transition:all .15s}
+.quiz-option:hover:not(:disabled):not(.selected){border-color:rgba(201,168,76,.4);background:rgba(201,168,76,.04)}
+.quiz-option.selected{border-color:var(--gold);background:rgba(201,168,76,.1);color:var(--ink)}
+.quiz-option.correct{border-color:var(--green)!important;background:rgba(74,155,111,.12)!important;color:#7dcba0}
+.quiz-option.wrong{border-color:var(--red)!important;background:rgba(185,74,74,.12)!important;color:#e08080}
+.quiz-option:disabled{cursor:default}
+.quiz-feedback{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:.9rem 1.1rem;font-size:.84rem;line-height:1.7;color:var(--ink-dim);display:none;margin-top:.5rem}
+.quiz-feedback.show{display:block}
+.quiz-submit-btn{background:rgba(201,168,76,.12);border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:.65rem 1.8rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:.9rem;opacity:.35;pointer-events:none;transition:opacity .15s}
+.quiz-submit-btn.ready{opacity:1;pointer-events:auto}
+.quiz-submit-btn.ready:hover{background:rgba(201,168,76,.2)}
+.quiz-next-btn{background:var(--gold);color:#0d1117;border:none;border-radius:8px;padding:.7rem 1.8rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:.6rem;display:none;transition:opacity .15s}
+.quiz-next-btn.show{display:inline-block}
+.quiz-next-btn:hover{opacity:.88}
+.quiz-results{text-align:center;padding:2.5rem 1rem}
+.quiz-results h2{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:var(--gold);margin-bottom:.4rem}
+.result-grade{font-family:'Cormorant Garamond',serif;font-size:4.5rem;font-weight:700;line-height:1;margin-bottom:.4rem}
+.restart-btn{background:rgba(201,168,76,.12);border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:.65rem 1.8rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .15s;margin:.3rem}
+.restart-btn:hover{background:rgba(201,168,76,.2)}
+
+/* ── Progress ── */
+.progress-page{max-width:720px;margin:0 auto}
+.overall-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.8rem;display:flex;align-items:center;gap:2rem;margin-bottom:1.5rem}
+.overall-ring{position:relative;width:100px;height:100px;flex-shrink:0}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--bg3);stroke-width:8}
+.ring-fg{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.overall-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--gold)}
+.overall-stats h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;margin-bottom:.3rem}
+.overall-stats p{font-size:.82rem;color:var(--ink-dim);margin-bottom:.6rem}
+.stat-row{display:flex;gap:1.5rem}
+.stat-item{text-align:center}
+.stat-item .stat-n{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--gold)}
+.stat-item .stat-l{font-size:.67rem;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.07em}
+.unit-progress-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:.6rem}
+.upc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.upc-name{font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:.5rem}
+.upc-count{font-size:.75rem;color:var(--ink-dim)}
+.upc-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.upc-fill{height:100%;border-radius:2px;transition:width .5s}
+.upc-actions{margin-top:.6rem;display:flex;gap:.5rem}
+.upc-action{background:transparent;border:1px solid var(--border);color:var(--ink-dim);padding:.3rem .75rem;border-radius:5px;cursor:pointer;font-size:.72rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.upc-action:hover{border-color:var(--gold);color:var(--gold)}
+.weak-section{margin-top:1.5rem}
+.weak-section h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--ink-dim);margin-bottom:.8rem}
+.weak-item{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:.6rem .9rem;margin-bottom:.4rem;display:flex;align-items:center;gap:.75rem;font-size:.8rem}
+.weak-item-name{flex:1;font-weight:500}
+.weak-item-type{font-size:.65rem;color:var(--ink-dim);background:var(--bg3);padding:.15rem .45rem;border-radius:100px}
+.clear-btn{background:transparent;border:1px solid rgba(185,74,74,.3);color:rgba(185,74,74,.7);padding:.35rem .85rem;border-radius:6px;cursor:pointer;font-size:.75rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.clear-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,12,18,.9);z-index:200;align-items:center;justify-content:center;padding:1.2rem;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;max-width:660px;width:100%;max-height:88vh;overflow-y:auto;padding:1.8rem;position:relative;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:.9rem;right:.9rem;background:transparent;border:none;color:var(--ink-dim);font-size:1.3rem;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:5px;transition:background .1s,color .1s}
+.modal-close:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.modal .tag{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.4rem}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;margin-bottom:.25rem}
+.modal .meta{font-size:.77rem;color:var(--ink-dim);margin-bottom:1rem}
+.modal section{margin-bottom:1rem}
+.modal section h4{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.35rem}
+.modal section p{font-size:.84rem;line-height:1.65;color:var(--ink-dim)}
+hr.divider{border:none;border-top:1px solid var(--border);margin:.9rem 0}
+.modal-mastery-btn{margin-top:1.2rem;background:rgba(74,155,111,.1);border:1px solid rgba(74,155,111,.3);color:#7dcba0;padding:.5rem 1.1rem;border-radius:7px;cursor:pointer;font-size:.8rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.modal-mastery-btn:hover{background:rgba(74,155,111,.18)}
+.modal-mastery-btn.on{background:rgba(74,155,111,.2);color:#7dcba0}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:3px}
+
+@media(max-width:580px){
+  header{padding:0 .85rem}
+  .logo span{display:none}
+  .page{padding:1rem .85rem 3rem}
+  .card-grid,.terms-grid{grid-template-columns:1fr}
+  .overall-card{flex-direction:column;text-align:center}
+  .flashcard-scene{height:340px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AP Gov <span>Study Tool</span></div>
+  <nav class="main-nav">
+    <button class="nav-btn active" onclick="showPage('browse')">Browse</button>
+    <button class="nav-btn" onclick="showPage('glossary')">Glossary</button>
+    <button class="nav-btn" onclick="showPage('flashcards')">Flashcards</button>
+    <button class="nav-btn" onclick="showPage('quiz')">Quiz</button>
+    <button class="nav-btn" onclick="showPage('progress')">Progress</button>
+  </nav>
+</header>
+
+<div class="page active" id="page-browse"></div>
+<div class="page" id="page-glossary"></div>
+<div class="page" id="page-flashcards"></div>
+<div class="page" id="page-quiz"></div>
+<div class="page" id="page-progress"></div>
+
+<div class="modal-overlay" id="modal" onclick="closeModalBg(event)">
+  <div class="modal"><button class="modal-close" onclick="closeModal()">✕</button><div id="modal-body"></div></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  MASTERY — localStorage
+// ════════════════════════════════════════════════════
+let mastered = new Set(JSON.parse(localStorage.getItem('apgov_mastered')||'[]'));
+function toggleMastered(id){mastered.has(id)?mastered.delete(id):mastered.add(id);localStorage.setItem('apgov_mastered',JSON.stringify([...mastered]))}
+function isMastered(id){return mastered.has(id)}
+function clearMastery(){mastered=new Set();localStorage.removeItem('apgov_mastered')}
+
+// ════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════
+const UNITS=[
+  {id:'u1',name:'Unit 1',full:'Foundations of American Democracy'},
+  {id:'u2',name:'Unit 2',full:'Interactions Among Branches'},
+  {id:'u3',name:'Unit 3',full:'Civil Liberties & Civil Rights'},
+  {id:'u4',name:'Unit 4',full:'Ideologies & Political Beliefs'},
+  {id:'u5',name:'Unit 5',full:'Political Participation'},
+];
+
+const DOCS=[
+  {id:'doc1',type:'doc',unit:'u1',title:'Declaration of Independence',year:1776,author:'Thomas Jefferson (primary)',tag:'Foundational Document',summary:'Formally announced American independence from Britain. Asserts unalienable rights — life, liberty, pursuit of happiness — and that government derives just powers from the consent of the governed.',holding:null,significance:'Establishes the philosophical foundation of American democracy: natural rights, popular sovereignty, and the right to revolt against unjust government.',keyPoints:['Unalienable rights: life, liberty, pursuit of happiness','Governments derive just powers from consent of the governed','Right to alter or abolish destructive government','Lists grievances against King George III','Draws on Locke\'s social contract theory'],keywords:['natural rights','popular sovereignty','consent of the governed','social contract','Locke']},
+  {id:'doc2',type:'doc',unit:'u1',title:'Articles of Confederation',year:1777,author:'Continental Congress',tag:'Foundational Document',summary:'First governing document of the United States — a loose confederation of states with a very weak central government. No power to tax, no executive branch, no national judiciary, unanimous consent to amend.',holding:null,significance:'Illustrates the dangers of too little central power. Shays\' Rebellion exposed its weaknesses and motivated the Constitutional Convention.',keyPoints:['Unicameral Congress — one vote per state','No power to tax; reliant on state contributions','No executive or judicial branch','9/13 states to pass laws; unanimous for amendments','No power to regulate commerce'],keywords:['weak central government','confederation','no taxation','Shays Rebellion','unicameral','state sovereignty']},
+  {id:'doc3',type:'doc',unit:'u1',title:'Constitution of the United States',year:1787,author:'Constitutional Convention',tag:'Foundational Document',summary:'Supreme law of the United States. Established three branches with checks and balances, outlined federalism, enumerated powers of each branch, and addressed every weakness of the Articles.',holding:null,significance:'The foundational legal document for all American government. All laws and government actions must conform to it.',keyPoints:['Separation of powers: Congress, President, Courts','Checks and balances between branches','Supremacy Clause (Article VI)','Necessary & Proper Clause (Article I §8)','Amendment process requires 2/3 Congress + 3/4 states'],keywords:['separation of powers','checks and balances','federalism','supremacy clause','necessary & proper','bicameral']},
+  {id:'doc4',type:'doc',unit:'u1',title:'Federalist No. 10',year:1787,author:'James Madison',tag:'Foundational Document',summary:'Madison argues that a large republic is the best cure for the "mischief of factions." Factions are inevitable but controlled in a large republic where no single faction can dominate the whole.',holding:null,significance:'Justifies republican government over direct democracy and explains why a large diverse nation is more stable. Central to Madison\'s theory of pluralism.',keyPoints:['Factions are inevitable but dangerous','A republic controls factions better than pure democracy','Larger republics have more diverse interests','Elected representatives filter and refine public views','Variety of factions prevents majority tyranny'],keywords:['factions','republic','pluralism','direct democracy','interest groups','tyranny of majority']},
+  {id:'doc5',type:'doc',unit:'u1',title:'Federalist No. 51',year:1788,author:'James Madison',tag:'Foundational Document',summary:'Madison explains how the constitutional structure — separation of powers, checks and balances, federalism — protects liberty by ensuring "ambition must be made to counteract ambition."',holding:null,significance:'The definitive defense of the constitutional structure. Explains the logic of why checks and balances work and why power must have institutional constraints.',keyPoints:['"Ambition must be made to counteract ambition"','Each branch must resist encroachment by others','Bicameral legislature as double security','Federalism creates two layers of government to protect rights','Larger republic prevents majority faction oppression'],keywords:['checks and balances','separation of powers','ambition counteract ambition','federalism','bicameralism']},
+  {id:'doc6',type:'doc',unit:'u2',title:'Federalist No. 70',year:1788,author:'Alexander Hamilton',tag:'Foundational Document',summary:'Hamilton argues that "energy in the executive" requires a single president. A unitary executive is more accountable, decisive, and able to act with speed and secrecy — essential for effective government.',holding:null,significance:'Explains the Founders\' rationale for a strong single executive. Referenced in debates about executive power and the unitary executive theory.',keyPoints:['Energy in the executive is essential to good government','Single executive preferable to plural committee','Unity provides accountability','Qualities of good executive: decision, activity, secrecy, dispatch','Veto power as a check on the legislature'],keywords:['unitary executive','energy in executive','accountability','Hamilton','executive power']},
+  {id:'doc7',type:'doc',unit:'u2',title:'Federalist No. 78',year:1788,author:'Alexander Hamilton',tag:'Foundational Document',summary:'Hamilton defends the federal judiciary and the concept of judicial review. Courts must strike down laws that violate the Constitution. Defends lifetime tenure for judges as protection from political pressure.',holding:null,significance:'Provides the intellectual foundation for judicial review. Explains why judicial independence is crucial to constitutional government.',keyPoints:['Judiciary is the "least dangerous branch" — no purse or sword','Judicial review: courts can strike down unconstitutional laws','Lifetime tenure insulates judges from political pressure','Courts are guardians of the Constitution','"Neither force nor will — only judgment"'],keywords:['judicial review','least dangerous branch','lifetime tenure','judicial independence','Hamilton']},
+  {id:'doc8',type:'doc',unit:'u1',title:'Brutus No. 1',year:1787,author:'Anti-Federalist (likely Robert Yates)',tag:'Foundational Document',summary:'The most important Anti-Federalist paper. "Brutus" argues against ratification, warning the Necessary & Proper and Supremacy clauses allow unlimited federal expansion, and large republics cannot represent citizens effectively.',holding:null,significance:'Provides the opposing view to the Federalist Papers. Anti-Federalist insistence on a Bill of Rights ultimately succeeded.',keyPoints:['Large republics cannot represent the people effectively','Necessary & Proper Clause enables unlimited federal power','Supremacy Clause will destroy state sovereignty','Standing armies in peacetime are dangerous','No Bill of Rights to protect individual liberties'],keywords:['Anti-Federalist','necessary and proper','supremacy clause','state sovereignty','Bill of Rights','large republic']},
+  {id:'doc9',type:'doc',unit:'u3',title:'Letter from Birmingham Jail',year:1963,author:'Dr. Martin Luther King Jr.',tag:'Foundational Document',summary:'Written while imprisoned for leading demonstrations in Birmingham, AL. King defends nonviolent direct action, argues for civil disobedience against unjust laws, and criticizes white moderates who urged patience.',holding:null,significance:'A cornerstone of civil rights philosophy. Directly engages natural law, the Declaration\'s promise of equality, and the moral urgency of justice.',keyPoints:['Distinction between just and unjust laws (Augustine, Aquinas)','Nonviolent direct action creates "constructive tension" forcing negotiation','Criticizes the "white moderate" who prefers order over justice','Civil disobedience is not only justified but necessary','Links civil rights movement to Declaration\'s promise of equality'],keywords:['civil disobedience','just vs unjust laws','nonviolent direct action','civil rights','MLK','natural law','equality']},
+];
+
+const CASES=[
+  {id:'case1',type:'case',unit:'u2',title:'Marbury v. Madison',year:1803,parties:'William Marbury v. James Madison',tag:'Supreme Court Case',summary:'Chief Justice Marshall established judicial review — the power of the Supreme Court to strike down acts of Congress that violate the Constitution.',holding:'"It is emphatically the province and duty of the judicial department to say what the law is." The Court may review acts of Congress and declare them unconstitutional.',significance:'Established judicial review — the foundation of all constitutional law and the most powerful tool of the courts.',keyPoints:['Established judicial review','Constitution is supreme — laws contradicting it are void','Judiciary is the final interpreter of the Constitution','Marshall cleverly denied Marbury\'s writ but gained enormous judicial power'],keywords:['judicial review','Chief Justice Marshall','supremacy','constitutional law','Section 13 Judiciary Act']},
+  {id:'case2',type:'case',unit:'u1',title:'McCulloch v. Maryland',year:1819,parties:'James McCulloch v. State of Maryland',tag:'Supreme Court Case',summary:'Maryland tried to tax the federal Bank of the United States. The Court ruled Congress had implied power to create the bank and states cannot tax federal institutions.',holding:'Congress has implied powers under the Necessary & Proper Clause; the Supremacy Clause prevents states from interfering with federal operations.',significance:'Dramatically expanded federal power. Established the "loose construction" approach and affirmed federal supremacy over the states.',keyPoints:['Federal government has implied powers beyond enumerated powers','"Let the end be legitimate...all appropriate means are constitutional"','States cannot tax or interfere with federal institutions','Loose vs strict construction of federal power'],keywords:['implied powers','necessary and proper','supremacy clause','federalism','Bank','loose construction']},
+  {id:'case3',type:'case',unit:'u3',title:'Schenck v. United States',year:1919,parties:'Charles Schenck v. United States',tag:'Supreme Court Case',summary:'Schenck distributed leaflets urging resistance to the WWI draft. The Court upheld his conviction, introducing the "clear and present danger" test for when speech may be restricted.',holding:'Free speech is not absolute; speech creating a "clear and present danger" of illegal action may be restricted. The First Amendment does not protect falsely shouting fire in a crowded theater.',significance:'First major First Amendment case. Established that speech can be limited during wartime and introduced the clear and present danger test.',keyPoints:['First Amendment does not protect all speech','"Clear and present danger" test for restricting speech','Context matters — same speech may be protected in peacetime but not wartime','"Shouting fire in a crowded theater" analogy'],keywords:['First Amendment','clear and present danger','free speech limits','Espionage Act','Holmes','wartime']},
+  {id:'case4',type:'case',unit:'u3',title:'Brown v. Board of Education',year:1954,parties:'Oliver Brown v. Board of Education of Topeka',tag:'Supreme Court Case',summary:'The Court unanimously ruled that racial segregation in public schools violates the Equal Protection Clause, explicitly overturning Plessy v. Ferguson (1896) and "separate but equal."',holding:'"Separate educational facilities are inherently unequal." Segregated schools violate the 14th Amendment\'s Equal Protection Clause.',significance:'Landmark civil rights ruling. Overturned Plessy v. Ferguson and sparked the modern civil rights movement.',keyPoints:['Overturned "separate but equal" from Plessy v. Ferguson','Segregated schools violate Equal Protection (14th Amendment)','Used social science evidence on psychological harm of segregation','Unanimous ruling by Chief Justice Warren'],keywords:['equal protection','14th Amendment','desegregation','Plessy overturned','separate but equal','Warren Court']},
+  {id:'case5',type:'case',unit:'u5',title:'Baker v. Carr',year:1962,parties:'Charles Baker v. Joe Carr',tag:'Supreme Court Case',summary:'Tennessee had not reapportioned its legislature since 1901 despite massive population shifts. The Court ruled federal courts can hear challenges to legislative apportionment.',holding:'Federal courts have jurisdiction over legislative apportionment cases; malapportionment can violate the Equal Protection Clause.',significance:'Led to the "one person, one vote" standard. Required states to draw districts of equal population.',keyPoints:['Apportionment is a justiciable question (not a political question)','Federal courts can review state legislative maps','Led to "one person, one vote" doctrine','Equal Protection Clause applies to district size'],keywords:['reapportionment','one person one vote','justiciability','equal protection','redistricting']},
+  {id:'case6',type:'case',unit:'u3',title:'Engel v. Vitale',year:1962,parties:'Steven Engel v. William Vitale',tag:'Supreme Court Case',summary:'New York required a nondenominational prayer in public schools. The Court ruled this violated the Establishment Clause of the First Amendment.',holding:'State-sponsored prayer in public schools violates the Establishment Clause, even if nondenominational and voluntary.',significance:'Established strong separation of church and state in public schools. Led to further rulings banning school-sponsored religious activities.',keyPoints:['Establishment Clause prohibits government-sponsored religion','State-composed prayer in school is unconstitutional','Even nondenominational, voluntary prayer violates the clause','Government must remain neutral toward religion'],keywords:['Establishment Clause','First Amendment','school prayer','separation of church and state','religion']},
+  {id:'case7',type:'case',unit:'u3',title:'Gideon v. Wainwright',year:1963,parties:'Clarence Gideon v. Louie Wainwright',tag:'Supreme Court Case',summary:'Gideon, too poor to afford a lawyer, was denied court-appointed counsel in Florida. The Supreme Court unanimously ruled the right to an attorney must be provided to defendants who cannot afford one.',holding:'The Sixth Amendment right to counsel is incorporated to the states via the 14th Amendment — states must provide attorneys to indigent criminal defendants.',significance:'Major incorporation case. Extended the 6th Amendment to state courts. Foundation for public defender systems.',keyPoints:['6th Amendment right to counsel incorporated to states (14th Amendment)','States must provide attorneys for indigent defendants in felony cases','Overturned Betts v. Brady (1942)','Key selective incorporation case'],keywords:['6th Amendment','right to counsel','incorporation','14th Amendment','due process','public defender']},
+  {id:'case8',type:'case',unit:'u3',title:'Tinker v. Des Moines',year:1969,parties:'John Tinker v. Des Moines Independent Community School District',tag:'Supreme Court Case',summary:'Students wore black armbands protesting the Vietnam War and were suspended. The Court ruled this was protected symbolic speech — students don\'t shed their constitutional rights at the schoolhouse gate.',holding:'Students retain First Amendment rights in public schools. Schools may only restrict expression that causes "substantial disruption" of school operations.',significance:'Established that student speech is protected but not absolutely so. Defined the "substantial disruption" test still used today.',keyPoints:['"Students do not shed their constitutional rights at the schoolhouse gate"','Symbolic speech (armbands) is protected by the First Amendment','Schools can only restrict speech causing "substantial disruption"','Passive, silent expression is protected'],keywords:['symbolic speech','First Amendment','student rights','substantial disruption','armbands','Vietnam protest']},
+  {id:'case9',type:'case',unit:'u3',title:'New York Times Co. v. United States',year:1971,parties:'New York Times Co. v. United States',tag:'Supreme Court Case',summary:'The Nixon administration sought to prevent the NY Times and Washington Post from publishing the Pentagon Papers. The Court ruled against prior restraint.',holding:'The government bears a heavy burden to justify prior restraint of the press. It did not meet that burden — the Pentagon Papers could be published.',significance:'Confirmed the strong presumption against prior restraint. Vital case for press freedom and First Amendment protection from government censorship.',keyPoints:['Strong presumption against prior restraint of the press','Government must meet a heavy burden to justify prior restraint','National security interests did not outweigh First Amendment here','Pentagon Papers revealed government deception about Vietnam War'],keywords:['prior restraint','First Amendment','freedom of press','Pentagon Papers','national security','Nixon','censorship']},
+  {id:'case10',type:'case',unit:'u3',title:'Wisconsin v. Yoder',year:1972,parties:'State of Wisconsin v. Jonas Yoder',tag:'Supreme Court Case',summary:'Wisconsin required school attendance until age 16; Amish parents refused to send children past 8th grade citing religious beliefs. The Court ruled in favor of the Amish parents.',holding:'The Free Exercise Clause protects Amish parents\' right to remove children from school after 8th grade. State\'s interest in education was outweighed by the burden on free exercise.',significance:'Key Free Exercise Clause case. Balanced religious freedom against state authority and set precedent for religious exemptions from neutral laws.',keyPoints:['Free Exercise Clause can require exemptions from neutral state laws','State\'s compelling interest in education outweighed here','Requires sincere religious belief (not mere personal preference)','Long history of Amish self-sufficiency weighed in their favor'],keywords:['Free Exercise Clause','First Amendment','religious exemption','Amish','compulsory education','religious freedom']},
+  {id:'case11',type:'case',unit:'u3',title:'Roe v. Wade',year:1973,parties:'Jane Roe v. Henry Wade',tag:'Supreme Court Case',summary:'The Court recognized a constitutional right to abortion based on a right to privacy derived from the 14th Amendment\'s Due Process Clause. It established the trimester framework. (Overturned by Dobbs v. Jackson, 2022, but still required for AP Gov.)',holding:'Women have a constitutional right to abortion grounded in the right to privacy under the 14th Amendment\'s Due Process Clause.',significance:'One of the most politically significant Supreme Court decisions. Central to debates about substantive due process, unenumerated rights, and privacy. Overturned by Dobbs (2022) but still required AP content.',keyPoints:['Right to privacy derived from 14th Amendment Due Process','Established trimester framework for state regulatory power','Substantive due process — unenumerated rights can be protected','Overturned by Dobbs v. Jackson Women\'s Health Org. (2022)'],keywords:['right to privacy','substantive due process','14th Amendment','abortion','trimester','unenumerated rights','Dobbs overturned 2022']},
+  {id:'case12',type:'case',unit:'u5',title:'Shaw v. Reno',year:1993,parties:'Ruth Shaw v. Janet Reno',tag:'Supreme Court Case',summary:'North Carolina created a majority-minority congressional district with irregular boundaries to comply with the Voting Rights Act. The Court ruled race-based redistricting that is "bizarre on its face" may violate Equal Protection.',holding:'Racial gerrymandering — drawing district lines primarily based on race — is subject to strict scrutiny under the Equal Protection Clause.',significance:'Established that race cannot be the predominant factor in drawing congressional districts. Led to strict scrutiny of racial gerrymandering.',keyPoints:['Racial gerrymandering is subject to strict scrutiny','Race cannot be predominant factor in drawing districts','Bizarre district shapes can signal unconstitutional racial motivation','Distinct from partisan gerrymandering (which is not unconstitutional per se)'],keywords:['racial gerrymandering','equal protection','majority-minority district','redistricting','strict scrutiny','Voting Rights Act']},
+  {id:'case13',type:'case',unit:'u1',title:'United States v. Lopez',year:1995,parties:'United States v. Alfonso Lopez Jr.',tag:'Supreme Court Case',summary:'Congress passed the Gun-Free School Zones Act under the Commerce Clause. The Court struck it down, ruling Congress exceeded its commerce power — possessing a gun near a school is not an economic activity.',holding:'The Commerce Clause does not allow Congress to regulate mere possession of guns near schools; this is not an economic activity with a substantial effect on interstate commerce.',significance:'Landmark limit on congressional Commerce Clause power — the first in decades. Reaffirmed federalism and state sovereignty.',keyPoints:['Commerce Clause power has limits — not everything is "commerce"','Noneconomic criminal activity is not commerce','First significant Commerce Clause limit since 1937','Some matters belong to states, not Congress'],keywords:['Commerce Clause','federalism','limits on federal power','Gun-Free School Zones','state sovereignty','10th Amendment']},
+  {id:'case14',type:'case',unit:'u3',title:'McDonald v. City of Chicago',year:2010,parties:'Otis McDonald v. City of Chicago',tag:'Supreme Court Case',summary:'Following Heller (2008), the Court ruled that the 2nd Amendment right to bear arms applies to the states through the 14th Amendment\'s Due Process Clause.',holding:'The Second Amendment is incorporated to the states via the 14th Amendment — states cannot ban handgun possession by law-abiding citizens.',significance:'Extended Heller to the states via selective incorporation. Major 2nd Amendment and incorporation case.',keyPoints:['2nd Amendment incorporated to states via 14th Amendment Due Process','States and cities cannot ban handgun possession','Follows from D.C. v. Heller (2008) — individual right to bear arms','Selective incorporation applied to 2nd Amendment'],keywords:['2nd Amendment','incorporation','14th Amendment','right to bear arms','Heller','handgun ban','selective incorporation']},
+  {id:'case15',type:'case',unit:'u5',title:'Citizens United v. FEC',year:2010,parties:'Citizens United v. Federal Election Commission',tag:'Supreme Court Case',summary:'The FEC blocked Citizens United from airing a film critical of Hillary Clinton. The Court ruled that restricting corporate political spending is unconstitutional under the First Amendment.',holding:'The government cannot restrict independent political expenditures by corporations, associations, or labor unions. Political speech does not lose First Amendment protection because of corporate identity.',significance:'Dramatically changed campaign finance law. Led to creation of Super PACs. Major controversy over money as speech and corporate personhood.',keyPoints:['Political spending is protected First Amendment speech','Corporations and unions have First Amendment rights','Overturned portions of McCain-Feingold (BCRA)','Led to Super PACs and unlimited independent expenditures'],keywords:['First Amendment','campaign finance','corporate speech','Super PACs','money is speech','FEC','independent expenditure']},
+];
+
+const TERMS=[
+  // ── UNIT 1 ──
+  {id:'t01',unit:'u1',term:'Democracy',def:'A system of government in which political power is held by the people, exercised either directly or through elected representatives.',ex:'The U.S. is a representative democracy — citizens vote for officials rather than voting on every law directly.'},
+  {id:'t02',unit:'u1',term:'Direct Democracy',def:'A form of government where citizens vote directly on laws and policies, without elected intermediaries.',ex:'Ancient Athenian democracy and modern ballot initiatives are examples of direct democracy in practice.'},
+  {id:'t03',unit:'u1',term:'Representative Democracy (Republic)',def:'Citizens elect officials to make political decisions on their behalf; the form of government the Founders chose over direct democracy.',ex:'Madison argued in Federalist No. 10 that a republic better controls factions than direct democracy.'},
+  {id:'t04',unit:'u1',term:'Natural Rights',def:'Rights inherent to all people that exist independent of government, which cannot be legitimately taken away; Locke identified life, liberty, and property.',ex:'Jefferson adapted Locke\'s natural rights in the Declaration, listing life, liberty, and the pursuit of happiness.'},
+  {id:'t05',unit:'u1',term:'Social Contract',def:'The agreement among people to form a government and surrender some freedoms in exchange for protection of their natural rights and social order.',ex:'Both the Declaration of Independence and Constitution reflect social contract theory — the government\'s legitimacy rests on the consent of the governed.'},
+  {id:'t06',unit:'u1',term:'Popular Sovereignty',def:'The principle that government authority is derived from the people; the people are the ultimate source of political power.',ex:'"We the People" in the Constitution\'s Preamble is the clearest expression of popular sovereignty.'},
+  {id:'t07',unit:'u1',term:'Limited Government',def:'The principle that government power is restricted by law, a constitution, and the consent of the governed — no branch may act beyond its constitutional authority.',ex:'The Bill of Rights explicitly limits what the federal government can do, reflecting limited government.'},
+  {id:'t08',unit:'u1',term:'Federalism',def:'A system of government that divides power between a national government and state governments, each supreme within its own sphere.',ex:'States can set their own education, marriage, and driving laws, while the federal government controls national defense and immigration.'},
+  {id:'t09',unit:'u1',term:'Dual Federalism',def:'"Layer cake" federalism — national and state governments operate in distinct, separate spheres with little overlap.',ex:'Dominant in the 19th century; federal government handled national matters, states handled everything else.'},
+  {id:'t10',unit:'u1',term:'Cooperative Federalism',def:'"Marble cake" federalism — national and state governments work together and share responsibilities to address shared problems.',ex:'The interstate highway system and the New Deal are examples of cooperative federalism.'},
+  {id:'t11',unit:'u1',term:'New Federalism',def:'A movement starting in the 1970s–80s to return power and decision-making to state governments, associated with Nixon and Reagan.',ex:'Block grants replacing categorical grants is a hallmark policy of New Federalism.'},
+  {id:'t12',unit:'u1',term:'Enumerated Powers',def:'Powers explicitly listed in the Constitution (primarily Article I, §8), such as the power to tax, regulate commerce, coin money, and declare war.',ex:'Congress\'s power to establish a postal service is an enumerated power found in Article I.'},
+  {id:'t13',unit:'u1',term:'Implied Powers',def:'Powers not explicitly listed in the Constitution but inferred from the Necessary & Proper Clause; the basis for broad congressional authority.',ex:'Congress used implied powers to create the Bank of the United States — upheld in McCulloch v. Maryland.'},
+  {id:'t14',unit:'u1',term:'Reserved Powers',def:'Powers not delegated to the federal government, reserved to the states or the people under the 10th Amendment.',ex:'States\' authority over education, marriage law, and intrastate commerce are reserved powers.'},
+  {id:'t15',unit:'u1',term:'Concurrent Powers',def:'Powers exercised by both federal and state governments simultaneously, such as the power to tax, build roads, and establish courts.',ex:'Both the IRS (federal) and state revenue agencies collect taxes — this is a concurrent power.'},
+  {id:'t16',unit:'u1',term:'Supremacy Clause',def:'Article VI of the Constitution declares federal law the "supreme law of the land," taking precedence over conflicting state laws.',ex:'When a state law conflicts with a federal law, the Supremacy Clause means the federal law controls (established in McCulloch v. Maryland).'},
+  {id:'t17',unit:'u1',term:'Necessary & Proper Clause',def:'"Elastic clause" (Article I, §8) — gives Congress the power to make all laws "necessary and proper" to carry out its enumerated powers, greatly expanding federal authority.',ex:'Hamilton cited the Necessary & Proper Clause to justify creating the Bank of the United States.'},
+  {id:'t18',unit:'u1',term:'Commerce Clause',def:'Article I, §8 power of Congress to regulate commerce "among the several states"; the basis for most federal economic regulation.',ex:'The Commerce Clause was cited to uphold the Civil Rights Act of 1964 and many environmental laws.'},
+  {id:'t19',unit:'u1',term:'10th Amendment',def:'"Reserved powers" amendment — powers not delegated to the United States by the Constitution, nor prohibited to the states, are reserved to the states or to the people.',ex:'U.S. v. Lopez (1995) cited the 10th Amendment in striking down the Gun-Free School Zones Act.'},
+  {id:'t20',unit:'u1',term:'Categorical Grants',def:'Federal funds given to states and localities for specific, narrowly defined purposes with strict conditions and reporting requirements ("strings attached").',ex:'Federal education funding tied to specific programs is a categorical grant.'},
+  {id:'t21',unit:'u1',term:'Block Grants',def:'Federal funds given to states for broad policy areas with fewer restrictions; gives states more flexibility; preferred by conservatives.',ex:'Community Development Block Grants let cities decide how to spend federal housing/community funds.'},
+  {id:'t22',unit:'u1',term:'Unfunded Mandates',def:'Federal requirements imposed on state and local governments without providing the necessary funding to comply, shifting costs to states.',ex:'Some provisions of the Americans with Disabilities Act required local governments to make expensive accommodations without federal funding.'},
+  {id:'t23',unit:'u1',term:'Checks and Balances',def:'Each branch of government has specific tools to limit and oversee the power of the other two branches, preventing any one branch from becoming too powerful.',ex:'The president can veto legislation, Congress can override vetoes, and courts can strike down both laws and executive actions.'},
+  {id:'t24',unit:'u1',term:'Separation of Powers',def:'The division of government authority into three distinct branches — legislative, executive, and judicial — each with distinct functions and powers.',ex:'Congress writes laws, the president executes them, and the courts interpret them — the basic separation of powers.'},
+  {id:'t25',unit:'u1',term:'Bicameralism',def:'A two-chamber legislature (House and Senate), established by the Connecticut Compromise at the Constitutional Convention.',ex:'The House is based on population (representation); the Senate gives each state two seats (equality).'},
+  {id:'t26',unit:'u1',term:'Shays\' Rebellion',def:'A 1786–87 farmer uprising in Massachusetts that the federal government could not suppress — dramatically exposing the Articles of Confederation\'s weakness.',ex:'Shays\' Rebellion convinced many leaders, including Madison, that a stronger central government was essential, leading to the Constitutional Convention.'},
+  // ── UNIT 2 ──
+  {id:'t27',unit:'u2',term:'Power of the Purse',def:'Congress\'s exclusive authority to appropriate federal funds; a major check on the executive branch, which cannot spend money without congressional authorization.',ex:'Congress can defund executive programs or agencies as a check on presidential power.'},
+  {id:'t28',unit:'u2',term:'Standing Committees',def:'Permanent, specialized congressional committees that handle legislation in specific policy areas; they do most of the real work of Congress.',ex:'The Senate Judiciary Committee handles nominations to the federal courts and reviews judicial legislation.'},
+  {id:'t29',unit:'u2',term:'Conference Committee',def:'A temporary joint committee of House and Senate members formed to reconcile differences between the two chambers\' versions of the same bill.',ex:'When the House and Senate pass different versions of a tax bill, a conference committee writes a compromise version.'},
+  {id:'t30',unit:'u2',term:'Filibuster',def:'A Senate tactic of unlimited debate to delay or block a vote on legislation; unique to the Senate, where debate is unlimited unless cloture is invoked.',ex:'Senators have filibustered civil rights legislation and judicial nominations by speaking for hours or threatening to do so.'},
+  {id:'t31',unit:'u2',term:'Cloture',def:'A Senate procedure requiring 60 votes to end debate (a filibuster) and force a vote on legislation; the main check on the filibuster.',ex:'Without 60 votes for cloture, a determined minority can block almost any Senate legislation through the filibuster.'},
+  {id:'t32',unit:'u2',term:'Gerrymandering',def:'Drawing electoral district lines to give one political party or group a structural advantage; can be partisan or racial.',ex:'Packing (concentrating opponents in one district) and cracking (splitting opponents across districts) are common gerrymandering tactics.'},
+  {id:'t33',unit:'u2',term:'Logrolling',def:'Legislative vote-trading — legislator A votes for legislator B\'s bill in exchange for B\'s support for A\'s bill.',ex:'Two legislators from different regions trade votes on farm subsidies and urban infrastructure packages.'},
+  {id:'t34',unit:'u2',term:'Pork Barrel Spending',def:'Legislation that directs federal spending, contracts, or projects to a member\'s home district for political benefit rather than broader national need.',ex:'Naming a federal building after a local figure or directing highway funds to a specific district are examples of pork barrel spending.'},
+  {id:'t35',unit:'u2',term:'Presidential Veto',def:'The president\'s power to reject legislation passed by Congress; Congress can override with a 2/3 majority in both chambers.',ex:'If the president vetoes a bill and Congress overrides with 2/3 votes in both chambers, the bill becomes law without the president\'s signature.'},
+  {id:'t36',unit:'u2',term:'Pocket Veto',def:'An indirect veto: if the president neither signs nor returns a bill within 10 days and Congress has adjourned, the bill dies.',ex:'A pocket veto cannot be overridden because Congress is not in session to attempt an override.'},
+  {id:'t37',unit:'u2',term:'Executive Order',def:'A presidential directive with the force of law that does not require Congressional approval; based on the president\'s Article II authority.',ex:'FDR\'s Japanese American internment (EO 9066) and Obama\'s DACA were executive orders; they can be reversed by the next president.'},
+  {id:'t38',unit:'u2',term:'Executive Agreement',def:'A presidential agreement with a foreign government that does not require Senate ratification (unlike a formal treaty); used more frequently than treaties.',ex:'The Paris Climate Agreement and the Iran Nuclear Deal (JCPOA) were executive agreements, not treaties — making them easier to withdraw from.'},
+  {id:'t39',unit:'u2',term:'Treaty',def:'A formal international agreement that requires the advice and consent of 2/3 of the Senate to take effect; more binding than executive agreements.',ex:'NATO and other formal alliances are treaties ratified by the Senate, giving them more legal permanence.'},
+  {id:'t40',unit:'u2',term:'War Powers Resolution (1973)',def:'A law limiting the president to 60 days of unauthorized military action before requiring Congressional approval; passed over Nixon\'s veto.',ex:'Presidents have often notified Congress of military actions under the WPR but disputed its constitutionality.'},
+  {id:'t41',unit:'u2',term:'Cabinet',def:'The heads of the 15 executive departments appointed by the president and confirmed by the Senate; advise the president and run executive agencies.',ex:'The Secretary of Defense, Secretary of State, and Attorney General are Cabinet members.'},
+  {id:'t42',unit:'u2',term:'Iron Triangle',def:'The stable, mutually beneficial relationship among a congressional committee, an executive bureaucratic agency, and a relevant interest group.',ex:'The defense iron triangle: Armed Services committees + Pentagon + defense contractors — each benefits from increased defense spending.'},
+  {id:'t43',unit:'u2',term:'Spoils System (Patronage)',def:'Awarding government jobs to political supporters regardless of qualifications; dominant in 19th-century America.',ex:'Andrew Jackson famously rotated government jobs among his supporters — "to the victor belong the spoils."'},
+  {id:'t44',unit:'u2',term:'Merit System (Civil Service)',def:'Hiring government employees based on qualifications, exams, and performance rather than political connections; established by the Pendleton Act (1883).',ex:'The Pendleton Act reformed the civil service after President Garfield\'s assassination by a disappointed job-seeker.'},
+  {id:'t45',unit:'u2',term:'Independent Regulatory Agencies',def:'Federal agencies that exist outside the main executive departments; regulate specific industries and are partially insulated from presidential control (e.g., FCC, FTC, FEC, SEC).',ex:'The FEC regulates campaign finance; its members serve staggered terms and cannot all be from one party, giving it some independence.'},
+  {id:'t46',unit:'u2',term:'Stare Decisis',def:'"Let the decision stand" — the legal principle that courts should follow prior precedent in deciding cases; provides stability and predictability in the law.',ex:'Lower courts are bound by Supreme Court precedent; the Court itself generally follows stare decisis but can overturn prior rulings (e.g., Dobbs overturning Roe).'},
+  {id:'t47',unit:'u2',term:'Writ of Certiorari',def:'An order by the Supreme Court to a lower court to send up case records for review; the primary way cases reach the Court. Requires 4 of 9 justices ("Rule of Four").',ex:'The Supreme Court receives ~7,000-8,000 cert petitions per year but grants only ~80-100.'},
+  {id:'t48',unit:'u2',term:'Original vs. Appellate Jurisdiction',def:'Original jurisdiction: where a case is first heard. Appellate jurisdiction: authority to review decisions from lower courts. Most Supreme Court cases are appellate.',ex:'The Supreme Court has original jurisdiction over cases between states; all other cases come to it on appeal.'},
+  {id:'t49',unit:'u2',term:'Judicial Activism',def:'A philosophy that courts should interpret the Constitution broadly, willingly overturn precedent, and use judicial power to address social problems.',ex:'Brown v. Board (1954) and Roe v. Wade (1973) are often cited as examples of judicial activism.'},
+  {id:'t50',unit:'u2',term:'Judicial Restraint',def:'A philosophy that courts should interpret the Constitution narrowly, defer to elected branches, and follow established precedent rather than expanding judicial power.',ex:'Justices who believe Roe v. Wade was wrongly decided often invoke judicial restraint — that abortion policy should be left to legislatures.'},
+  {id:'t51',unit:'u2',term:'Amicus Curiae Brief',def:'"Friend of the court" — a legal brief filed by non-parties with a stake in a case\'s outcome, providing additional perspectives and information to the court.',ex:'Civil rights organizations, businesses, and state governments often file amicus briefs in landmark Supreme Court cases.'},
+  // ── UNIT 3 ──
+  {id:'t52',unit:'u3',term:'Civil Liberties',def:'Constitutional protections of individuals from government action; primarily found in the Bill of Rights (e.g., free speech, right to counsel, protection from unreasonable searches).',ex:'The right to remain silent and the right to an attorney are civil liberties that protect you from the government.'},
+  {id:'t53',unit:'u3',term:'Civil Rights',def:'Protections from discrimination in how government and others treat you, based on characteristics like race, sex, or religion; requires government to treat people equally.',ex:'Brown v. Board of Education established a civil right to equal education regardless of race.'},
+  {id:'t54',unit:'u3',term:'Selective Incorporation',def:'The gradual process by which the Supreme Court applies specific Bill of Rights protections to the states via the 14th Amendment\'s Due Process Clause.',ex:'Gideon v. Wainwright (1963) selectively incorporated the 6th Amendment right to counsel to the states.'},
+  {id:'t55',unit:'u3',term:'Establishment Clause',def:'First Amendment clause prohibiting Congress from making any law "respecting an establishment of religion" — government cannot sponsor, endorse, or promote religion.',ex:'Engel v. Vitale struck down school-sponsored prayer as a violation of the Establishment Clause.'},
+  {id:'t56',unit:'u3',term:'Free Exercise Clause',def:'First Amendment clause protecting individuals\' right to practice their religion free from government interference.',ex:'Wisconsin v. Yoder held that the Free Exercise Clause protected Amish parents from compulsory education laws.'},
+  {id:'t57',unit:'u3',term:'Lemon Test',def:'Three-part test from Lemon v. Kurtzman (1971) for Establishment Clause cases: (1) secular purpose, (2) primary effect neither advances nor inhibits religion, (3) no excessive government entanglement with religion.',ex:'A law providing public school teachers to teach at religious schools failed the Lemon test (excessive entanglement).'},
+  {id:'t58',unit:'u3',term:'Prior Restraint',def:'Government action preventing publication or speech before it occurs; courts apply a very strong presumption against prior restraint.',ex:'In NYT v. United States (1971), the Court ruled that blocking the Pentagon Papers was unconstitutional prior restraint.'},
+  {id:'t59',unit:'u3',term:'Exclusionary Rule',def:'Evidence obtained through an unconstitutional search or seizure (4th Amendment violation) cannot be used in court; established in Mapp v. Ohio (1961).',ex:'If police search your home without a warrant and find drugs, those drugs may be excluded from evidence.'},
+  {id:'t60',unit:'u3',term:'Miranda Rights',def:'Rights police must inform suspects of before custodial interrogation (from Miranda v. Arizona, 1966): right to remain silent, right to an attorney, anything said can be used against you.',ex:'"You have the right to remain silent..." — the Miranda warning must precede custodial questioning or statements may be inadmissible.'},
+  {id:'t61',unit:'u3',term:'Due Process',def:'Constitutional guarantee (5th and 14th Amendments) that government must follow fair procedures; procedural (fair process) and substantive (some rights the government cannot infringe at all).',ex:'Procedural due process: you must receive a hearing before being fired from a government job.'},
+  {id:'t62',unit:'u3',term:'Equal Protection Clause',def:'14th Amendment requirement that states cannot deny any person within their jurisdiction the equal protection of the laws; prevents discrimination by state governments.',ex:'Brown v. Board of Education relied on the Equal Protection Clause to end school segregation.'},
+  {id:'t63',unit:'u3',term:'Strict Scrutiny',def:'The highest level of judicial review; applied to laws involving suspect classifications (race, national origin) or fundamental rights; government must show a compelling interest and narrowly tailored means.',ex:'Racial classifications in law automatically trigger strict scrutiny, making them very difficult to uphold.'},
+  {id:'t64',unit:'u3',term:'Rational Basis Test',def:'The lowest level of judicial review; applied to most social and economic legislation; law must be rationally related to a legitimate government interest.',ex:'A law banning people under 21 from buying alcohol passes rational basis review — preventing drunk driving is a legitimate interest.'},
+  {id:'t65',unit:'u3',term:'Intermediate Scrutiny',def:'The middle level of judicial review; applied mainly to gender classifications; law must be substantially related to an important government interest.',ex:'Courts apply intermediate scrutiny to laws that treat men and women differently (e.g., draft registration for men only).'},
+  {id:'t66',unit:'u3',term:'15th Amendment',def:'Prohibits denying the right to vote based on race, color, or previous condition of servitude (1870); gave Black men the right to vote after the Civil War.',ex:'Jim Crow-era tactics like literacy tests and grandfather clauses were used to circumvent the 15th Amendment until the Voting Rights Act (1965).'},
+  {id:'t67',unit:'u3',term:'19th Amendment',def:'Prohibits denying the right to vote based on sex (1920); granted women the right to vote after a 70-year suffrage movement.',ex:'The 19th Amendment was the culmination of the women\'s suffrage movement led by figures like Susan B. Anthony.'},
+  {id:'t68',unit:'u3',term:'24th Amendment',def:'Abolishes poll taxes as a condition of voting in federal elections (1964); removed a major barrier that prevented poor citizens, especially Black Southerners, from voting.',ex:'Poll taxes charged voters a fee to participate in elections — used specifically to disenfranchise poor Black voters.'},
+  {id:'t69',unit:'u3',term:'26th Amendment',def:'Lowers the voting age to 18 (1971); passed during the Vietnam War era amid arguments that if 18-year-olds could be drafted, they should be able to vote.',ex:'"Old enough to fight, old enough to vote" was the rallying cry that led to the 26th Amendment.'},
+  {id:'t70',unit:'u3',term:'Civil Rights Act of 1964',def:'Federal law banning discrimination in public accommodations (hotels, restaurants) and employment based on race, color, religion, sex, or national origin.',ex:'Title VII of the Civil Rights Act created the EEOC to enforce workplace anti-discrimination protections.'},
+  {id:'t71',unit:'u3',term:'Voting Rights Act of 1965',def:'Federal law banning discriminatory voting practices and requiring federal oversight ("preclearance") of elections in states with a history of discrimination; dramatically increased Black voter registration.',ex:'The VRA\'s preclearance requirement (Section 5) was effectively gutted in Shelby County v. Holder (2013).'},
+  {id:'t72',unit:'u3',term:'Affirmative Action',def:'Policies designed to increase representation of historically disadvantaged groups (especially racial minorities and women) in education, employment, and government contracting.',ex:'The Supreme Court limited race-conscious admissions in Students for Fair Admissions v. Harvard (2023).'},
+  {id:'t73',unit:'u3',term:'Substantive Due Process',def:'The doctrine that the Due Process Clause protects certain fundamental rights from government interference, even if those rights are not explicitly listed in the Constitution.',ex:'Roe v. Wade used substantive due process to find a right to privacy protecting abortion; Dobbs overturned this.'},
+  // ── UNIT 4 ──
+  {id:'t74',unit:'u4',term:'Political Ideology',def:'An organized set of beliefs about the proper role and purpose of government; a lens through which people interpret political events and evaluate policies.',ex:'Liberals and conservatives have different ideologies about the government\'s proper role in the economy and social policy.'},
+  {id:'t75',unit:'u4',term:'Liberal',def:'Political ideology generally favoring an active government role in the economy to reduce inequality, protection of civil liberties, and progressive social change.',ex:'Liberals tend to support government programs like Medicare, expanded civil rights protections, and stronger environmental regulations.'},
+  {id:'t76',unit:'u4',term:'Conservative',def:'Political ideology generally favoring limited government intervention in the economy, traditional values and institutions, free markets, and strong national defense.',ex:'Conservatives tend to favor lower taxes, reduced regulations, and leaving social policy to states and individuals rather than the federal government.'},
+  {id:'t77',unit:'u4',term:'Libertarian',def:'Political ideology favoring minimal government intervention in both economic affairs and personal lifestyle choices; values individual liberty above collective action.',ex:'Libertarians would oppose both minimum wage laws (economic intervention) and drug prohibition (personal freedom restriction).'},
+  {id:'t78',unit:'u4',term:'Political Socialization',def:'The process by which people develop their political attitudes, beliefs, and values; the most important agents are family, school, peers, media, and religion.',ex:'Research shows family is the strongest predictor of political party identification — children often adopt their parents\' party affiliation.'},
+  {id:'t79',unit:'u4',term:'Public Opinion',def:'The aggregate of individual attitudes or beliefs about government, politicians, or political issues across the population.',ex:'Polls measure public opinion, but results vary based on question wording, sample composition, and timing.'},
+  {id:'t80',unit:'u4',term:'Random Sampling',def:'A survey method in which every member of the population has an equal probability of being selected; the scientific foundation of reliable public opinion polling.',ex:'A poll of 1,000 randomly selected Americans can accurately represent the views of 330 million people — if done correctly.'},
+  {id:'t81',unit:'u4',term:'Sampling Error (Margin of Error)',def:'The expected degree of inaccuracy in a poll\'s results due to using a sample rather than the whole population; smaller samples have larger margins of error.',ex:'A poll showing 52% support with ±3% margin means actual support could be anywhere from 49% to 55%.'},
+  {id:'t82',unit:'u4',term:'Push Poll',def:'A technique that uses leading, misleading, or loaded questions to push respondents toward a predetermined answer; not actual polling — it\'s a persuasion tactic.',ex:'"If you knew Candidate X had been convicted of fraud, would you still vote for them?" — a push poll plants negative information.'},
+  {id:'t83',unit:'u4',term:'Gender Gap',def:'The consistent difference in political opinions and voting behavior between men and women; women have tended to support Democratic candidates more than men since the 1980s.',ex:'In recent presidential elections, women have voted Democratic at higher rates than men — this difference is the gender gap.'},
+  {id:'t84',unit:'u4',term:'Political Efficacy',def:'An individual\'s belief that their political participation makes a difference — that government is responsive to citizens\' actions.',ex:'Low political efficacy ("my vote doesn\'t matter") is associated with lower voter turnout and political disengagement.'},
+  // ── UNIT 5 ──
+  {id:'t85',unit:'u5',term:'Linkage Institutions',def:'The organizations and processes that connect citizens to government: political parties, elections, interest groups, and the media.',ex:'When citizens vote in elections, contact their representatives, or join interest groups, they use linkage institutions to influence government.'},
+  {id:'t86',unit:'u5',term:'Electoral College',def:'The 538 electors (equal to each state\'s congressional delegation + DC\'s 3) who formally elect the president; most states use winner-take-all allocation.',ex:'A candidate can win the presidency by winning the Electoral College while losing the national popular vote, as happened in 2000 and 2016.'},
+  {id:'t87',unit:'u5',term:'Open Primary',def:'A primary election in which any registered voter may participate, regardless of party affiliation; allows crossover voting.',ex:'In open primaries, registered independents can vote in either party\'s primary — potentially influencing the nominee.'},
+  {id:'t88',unit:'u5',term:'Closed Primary',def:'A primary election in which only registered members of a party can vote in that party\'s primary; encourages party loyalty.',ex:'In a closed primary, a registered Democrat cannot vote in the Republican primary and vice versa.'},
+  {id:'t89',unit:'u5',term:'Party Realignment',def:'A dramatic, lasting shift in the coalition of voters supporting each political party; realignments are rare but fundamentally reshape the political landscape.',ex:'The "solid South" shifting from Democrats to Republicans from the 1960s to 1990s is the most recent major realignment.'},
+  {id:'t90',unit:'u5',term:'Third Parties',def:'Minor political parties that face structural barriers in the U.S. two-party system, including winner-take-all elections, ballot access laws, and the spoiler effect.',ex:'The Green Party and Libertarian Party regularly run candidates but rarely win federal office due to structural barriers.'},
+  {id:'t91',unit:'u5',term:'Interest Group',def:'An organization of people with shared goals that seeks to influence government policy without directly nominating or running candidates for office.',ex:'The NRA, AARP, and Sierra Club are interest groups that lobby Congress and support friendly candidates.'},
+  {id:'t92',unit:'u5',term:'Lobbying',def:'Direct communication by interest group representatives with legislators, officials, or their staffs to influence policy; the primary tactic of interest groups.',ex:'K Street in Washington, D.C. is famous for housing lobbying firms that represent corporate and advocacy interests.'},
+  {id:'t93',unit:'u5',term:'PAC (Political Action Committee)',def:'An organization that raises and spends regulated money to elect or defeat candidates; contributions to candidates are limited by FEC rules.',ex:'A corporation cannot give directly to a campaign but can create a PAC that collects contributions and donates to candidates within legal limits.'},
+  {id:'t94',unit:'u5',term:'Super PAC',def:'A political committee that can raise unlimited funds from corporations, unions, and individuals for independent expenditures (spending not coordinated with candidates); created post-Citizens United.',ex:'Super PACs can spend unlimited money on ads supporting a candidate as long as they don\'t formally coordinate with the campaign.'},
+  {id:'t95',unit:'u5',term:'Hard Money',def:'Regulated campaign contributions given directly to candidates or political parties; subject to limits set by the FEC.',ex:'The FEC limits how much an individual can give directly to a candidate\'s campaign — this is hard money.'},
+  {id:'t96',unit:'u5',term:'Soft Money',def:'Previously unregulated money given to political parties for "party-building" activities; the BCRA (McCain-Feingold, 2002) restricted soft money contributions to national parties.',ex:'Before BCRA, corporations and unions gave unlimited soft money to parties for issue ads and get-out-the-vote drives.'},
+  {id:'t97',unit:'u5',term:'Agenda-Setting',def:'The media\'s power to influence which issues the public considers important by choosing what to cover extensively — not telling people what to think, but what to think about.',ex:'When media devotes heavy coverage to immigration, public concern about immigration rises — this is agenda-setting.'},
+  {id:'t98',unit:'u5',term:'Framing',def:'How the media presents or contextualizes an issue influences how the public interprets it; the same facts can be framed very differently to produce different public reactions.',ex:'A tax cut can be framed as "relief for working families" or "giveaways to the wealthy" — framing shapes perception.'},
+  {id:'t99',unit:'u5',term:'Priming',def:'Media coverage influences the criteria by which citizens evaluate political leaders and policies; coverage of certain issues raises their salience in voters\' decisions.',ex:'When economic news dominates media coverage before an election, voters are primed to judge the incumbent primarily on economic performance.'},
+  {id:'t100',unit:'u5',term:'Rational Ignorance',def:'The condition where the cost of obtaining and processing political information exceeds the perceived benefit; explains why most citizens are not well-informed about politics.',ex:'Because one vote is unlikely to decide an election, rational voters often choose not to invest time in learning all the issues — this is rational ignorance.'},
+];
+
+const STIMULUS_QS=[
+  {id:'sq1',unit:'u1',type:'stimulus',stimulus:'"If men were angels, no government would be necessary. If angels were to govern men, neither external nor internal controls on government would be necessary."',source:'James Madison, Federalist No. 51',question:'Which constitutional principle does this passage most directly justify?',options:['Popular sovereignty — the government derives power from the people','Checks and balances — government must be structured to control itself','Judicial review — courts must interpret the Constitution','Federalism — power must be split between state and national governments'],answer:'Checks and balances — government must be structured to control itself',explanation:'Madison\'s point is that because humans are not angels (self-interested), government needs internal controls. This is the philosophical foundation for checks and balances and separation of powers.'},
+  {id:'sq2',unit:'u1',type:'stimulus',stimulus:'"Among the numerous advantages promised by a well-constructed Union, none deserves to be more accurately developed than its tendency to break and control the violence of faction."',source:'James Madison, Federalist No. 10',question:"Madison's proposed solution to the problem described above was to:",options:['Ban political parties through constitutional amendment','Create a direct democracy where all citizens vote on every issue','Establish a large republic with many competing interests','Give the president emergency powers to suppress dangerous factions'],answer:'Establish a large republic with many competing interests',explanation:'Madison argued that a large republic\'s diversity of factions prevents any one group from gaining a majority — making the republic self-regulating through pluralism.'},
+  {id:'sq3',unit:'u1',type:'stimulus',stimulus:'"This power [of Congress] is not confined to the enumeration of objects...It is a general grant of power to make whatever laws may be necessary and proper to carry into execution not only its own powers but all the powers of the government."',source:'Brutus No. 1',question:'The author of this passage would most likely argue that the Necessary and Proper Clause:',options:['Creates appropriate balance between state and federal power','Gives Congress dangerously unlimited power at the expense of the states','Is essential for effective governance of a large nation','Should be used primarily to protect individual liberties'],answer:'Gives Congress dangerously unlimited power at the expense of the states',explanation:'Brutus No. 1 warns that the Necessary and Proper Clause will allow the federal government to expand its power indefinitely, eventually destroying state sovereignty — a core Anti-Federalist fear.'},
+  {id:'sq4',unit:'u2',type:'stimulus',stimulus:'"It is emphatically the province and duty of the judicial department to say what the law is. Those who apply the rule to particular cases must of necessity expound and interpret that rule."',source:'Chief Justice John Marshall, Marbury v. Madison (1803)',question:'This ruling established which foundational principle?',options:['Federalism — states share power with the national government','Executive privilege — the president can withhold information from courts','Judicial review — courts can declare laws unconstitutional','Stare decisis — courts must follow prior precedent'],answer:'Judicial review — courts can declare laws unconstitutional',explanation:'Marshall\'s assertion that the judiciary has authority to "say what the law is" established judicial review — the power to strike down acts of Congress that violate the Constitution.'},
+  {id:'sq5',unit:'u2',type:'stimulus',stimulus:'"Let the end be legitimate, let it be within the scope of the constitution, and all means which are appropriate, which are plainly adapted to that end, which are not prohibited, but consist with the letter and spirit of the constitution, are constitutional."',source:'Chief Justice John Marshall, McCulloch v. Maryland (1819)',question:"This interpretation of congressional power is most directly associated with:",options:['Strict construction — Congress may only use powers explicitly listed','Implied powers — Congress may use any appropriate means to achieve constitutional ends','Reserved powers — states retain authority over all non-enumerated matters','Judicial restraint — courts should defer to Congress on constitutional questions'],answer:'Implied powers — Congress may use any appropriate means to achieve constitutional ends',explanation:'Marshall\'s "loose construction" of the Necessary and Proper Clause established that Congress can use any appropriate means to achieve legitimate constitutional goals, dramatically expanding federal power.'},
+  {id:'sq6',unit:'u3',type:'stimulus',stimulus:'"One has not only a legal but a moral responsibility to obey just laws. Conversely, one has a moral responsibility to disobey unjust laws."',source:'Dr. Martin Luther King Jr., Letter from Birmingham Jail (1963)',question:"King's argument draws most directly on which political tradition?",options:['Legal positivism — law is valid if properly enacted regardless of content','Natural law — there is a higher moral law that human law must conform to','Judicial restraint — elected officials should determine what is just','Federalism — states have the authority to define justice within their borders'],answer:'Natural law — there is a higher moral law that human law must conform to',explanation:'King explicitly cites Augustine and Aquinas, drawing on the natural law tradition: there is a higher moral law — rooted in justice — that human-made laws must conform to. Unjust laws lack moral authority.'},
+  {id:'sq7',unit:'u3',type:'stimulus',stimulus:'"[Students] are possessed of fundamental rights which the State must respect, just as they themselves must respect their obligations to the State. Students may not be regarded as closed-circuit recipients of only that which the State chooses to communicate."',source:'Justice Abe Fortas, Tinker v. Des Moines (1969)',question:'Under this ruling, schools may only restrict student speech when it:',options:['Involves political topics that could be divisive in a school setting','Is directed personally at a student or teacher','Causes or is likely to cause substantial disruption to school operations','Contradicts the school\'s official educational mission or curriculum'],answer:'Causes or is likely to cause substantial disruption to school operations',explanation:'Tinker established that student speech is protected by the First Amendment unless it causes "substantial disruption" of the educational environment — the standard courts still apply today.'},
+  {id:'sq8',unit:'u1',type:'stimulus',stimulus:'"We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness — That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed."',source:'Declaration of Independence (1776)',question:'Which political philosopher\'s ideas most directly influenced this passage?',options:['Thomas Hobbes — who argued for an absolute sovereign to prevent chaos','Jean-Jacques Rousseau — who emphasized the general will of all citizens','John Locke — who argued government exists to protect natural rights from consent of the governed','Montesquieu — who argued for separation of powers between branches'],answer:'John Locke — who argued government exists to protect natural rights from consent of the governed',explanation:'Jefferson\'s language mirrors Locke\'s Second Treatise. Locke argued humans have natural rights (life, liberty, property) and government derives legitimacy from consent — Jefferson adapted this, substituting "pursuit of Happiness" for property.'},
+  {id:'sq9',unit:'u5',type:'stimulus',stimulus:'"The First Amendment\'s protections apply with full force to corporations and other associations as well as to individuals. The government may not suppress political speech on the basis of the speaker\'s corporate identity."',source:'Justice Anthony Kennedy, Citizens United v. FEC (2010)',question:'A significant effect of this ruling was:',options:['Individual contribution limits to candidates were eliminated','Political parties were banned from raising funds during campaigns','Corporations and unions could spend unlimited amounts on independent expenditures, creating Super PACs','The FEC gained expanded authority to regulate campaign advertising'],answer:'Corporations and unions could spend unlimited amounts on independent expenditures, creating Super PACs',explanation:'Citizens United held that political spending is protected speech. While direct contributions to candidates remain regulated, independent expenditures cannot be limited — giving rise to Super PACs.'},
+  {id:'sq10',unit:'u2',type:'stimulus',stimulus:'"The accumulation of all powers, legislative, executive, and judiciary, in the same hands, whether of one, a few, or many...may justly be pronounced the very definition of tyranny."',source:'James Madison, Federalist No. 47',question:'Which structural feature of the Constitution most directly addresses this concern?',options:['Federalism — divides power between state and national governments','Separation of powers and checks and balances — prevents accumulation of all power in one branch','The Bill of Rights — protects individual liberties from government overreach','The amendment process — allows the Constitution to adapt over time'],answer:'Separation of powers and checks and balances — prevents accumulation of all power in one branch',explanation:'Madison\'s definition of tyranny as the concentration of all power in one entity is the precise justification for the constitutional structure of separated powers with mutual checks between the three branches.'},
+  {id:'sq11',unit:'u4',type:'stimulus',stimulus:'A poll of 1,200 randomly selected adults shows 54% support a new climate bill, with a margin of error of ±3 percentage points. A subsequent poll using 400 respondents recruited through an opt-in website shows 71% support.',source:'Hypothetical polling scenario',question:'Which statement best explains why these results differ so significantly?',options:['The second poll used a larger margin of error, making it more accurate','The first poll is biased because random sampling excludes people without phones','The second poll is unreliable because opt-in online samples are not representative of the general population','Poll results always differ significantly based on when questions are asked'],answer:'The second poll is unreliable because opt-in online samples are not representative of the general population',explanation:'Random sampling (Poll 1) gives every person an equal chance of selection, producing a representative sample. Opt-in samples (Poll 2) suffer from self-selection bias — people who seek out polls often hold stronger views, skewing results.'},
+  {id:'sq12',unit:'u5',type:'stimulus',stimulus:'In the weeks before a presidential election, major news networks dedicate extensive coverage to polling numbers, debate performances, and campaign events. Issues like healthcare costs, housing, and education receive relatively little coverage.',source:'Hypothetical media coverage scenario',question:"This scenario best illustrates which concept about media's role in democracy?",options:['Framing — the media shapes how people interpret political events','Agenda-setting — the media\'s coverage choices influence which issues the public considers important','Priming — the media establishes the criteria voters use to evaluate candidates','Push polling — the media actively tries to influence public opinion'],answer:'Agenda-setting — the media\'s coverage choices influence which issues the public considers important',explanation:'Agenda-setting is the media\'s power to determine what issues receive public attention. By focusing on horse-race politics over policy substance, the media shapes what voters think about — even if it doesn\'t tell them what to think.'},
+];
+
+const ALL_ITEMS=[...DOCS,...CASES,...TERMS];
+const TOTAL=ALL_ITEMS.length;
+
+// ════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════
+let currentPage='browse';
+function showPage(name,fromBtn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(fromBtn) fromBtn.classList.add('active');
+  else document.querySelectorAll('.nav-btn')[['browse','glossary','flashcards','quiz','progress'].indexOf(name)].classList.add('active');
+  currentPage=name;
+  if(name==='browse') renderBrowse();
+  if(name==='glossary') renderGlossary();
+  if(name==='flashcards') renderFC();
+  if(name==='quiz') renderQuizStart();
+  if(name==='progress') renderProgress();
+}
+function navTo(name){showPage(name)}
+
+// ════════════════════════════════════════════════════
+//  UNIT FILTER BAR HELPER
+// ════════════════════════════════════════════════════
+function filterBar(currentUnit,onchange,extra){
+  const units=[{id:'all',name:'All'},...UNITS];
+  let html=`<div class="filter-bar">`;
+  units.forEach(u=>{
+    const label=u.id==='all'?'All Units':u.name;
+    html+=`<button class="chip ${u.id===currentUnit?'active':''}" data-unit="${u.id}" onclick="${onchange}('${u.id}')">${label}</button>`;
+  });
+  if(extra) html+=extra;
+  html+=`</div>`;
+  return html;
+}
+function typeBar(currentType,onchange){
+  const types=[{id:'all',name:'All Types'},{id:'doc',name:'Documents'},{id:'case',name:'Cases'},{id:'term',name:'Terms'}];
+  let html=`<div class="filter-bar">`;
+  types.forEach(t=>{
+    html+=`<button class="chip ${t.id===currentType?'active':''}" data-unit="${t.id}" onclick="${onchange}('${t.id}')">${t.name}</button>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+// ════════════════════════════════════════════════════
+//  BROWSE
+// ════════════════════════════════════════════════════
+let bUnit='all',bType='all';
+function renderBrowse(){
+  const filtered=ALL_ITEMS.filter(i=>(bUnit==='all'||i.unit===bUnit)&&(bType==='all'||i.type===bType));
+  const docs=filtered.filter(i=>i.type==='doc');
+  const cases=filtered.filter(i=>i.type==='case');
+  const terms=filtered.filter(i=>i.type==='term');
+  let html=filterBar(bUnit,'setBUnit');
+  html+=typeBar(bType,'setBType');
+  if(docs.length){html+=`<div class="section-heading">Foundational Documents <span>${docs.length} items</span></div><div class="card-grid">`;docs.forEach(d=>{html+=browseCard(d)});html+=`</div>`}
+  if(cases.length){html+=`<div class="section-heading">Required Court Cases <span>${cases.length} items</span></div><div class="card-grid">`;cases.forEach(c=>{html+=browseCard(c)});html+=`</div>`}
+  if(terms.length){html+=`<div class="section-heading">Key Terms <span>${terms.length} terms</span></div><div class="card-grid">`;terms.forEach(t=>{html+=browseCard(t)});html+=`</div>`}
+  if(!filtered.length) html+=`<p style="color:var(--ink-dim);margin-top:2rem;text-align:center">No items match your filters.</p>`;
+  document.getElementById('page-browse').innerHTML=html;
+}
+function setBUnit(u){bUnit=u;renderBrowse()}
+function setBType(t){bType=t;renderBrowse()}
+function browseCard(item){
+  const isTerm=item.type==='term';
+  const tag=isTerm?UNITS.find(u=>u.id===item.unit).full:item.tag;
+  const meta=isTerm?UNITS.find(u=>u.id===item.unit).name:item.type==='doc'?`${item.year} · ${item.author}`:`${item.year} · ${item.parties}`;
+  const summary=isTerm?item.def:item.summary;
+  const kws=isTerm?[]:(item.keywords||[]).slice(0,4);
+  const mkd=isMastered(item.id)?'<span class="mastered-badge">✓ mastered</span>':'';
+  const kwHtml=kws.map(k=>`<span class="kw">${k}</span>`).join('');
+  return `<div class="browse-card" data-unit="${item.unit}" onclick="openModal('${item.id}')">
+    <div class="tag" style="display:flex;align-items:center;gap:.4rem">${tag}${mkd}</div>
+    <h3>${isTerm?item.term:item.title}</h3>
+    <div class="meta">${meta}</div>
+    <p>${summary}</p>
+    ${kws.length?`<div class="kws">${kwHtml}</div>`:''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+//  MODAL
+// ════════════════════════════════════════════════════
+let currentModalId=null;
+function openModal(id){
+  currentModalId=id;
+  const item=ALL_ITEMS.find(i=>i.id===id);
+  if(!item) return;
+  const isTerm=item.type==='term';
+  const unitObj=UNITS.find(u=>u.id===item.unit);
+  const mk=isMastered(id);
+  let html='';
+  if(isTerm){
+    html=`<div class="tag">${unitObj.full}</div>
+    <h2>${item.term}</h2>
+    <div class="meta">Key Term · ${unitObj.name}</div>
+    <hr class="divider">
+    <section><h4>Definition</h4><p>${item.def}</p></section>
+    ${item.ex?`<section><h4>Example / Context</h4><p>${item.ex}</p></section>`:''}`;
+  } else {
+    const meta=item.type==='doc'?`${item.year} · ${item.author}`:`${item.year} · ${item.parties}`;
+    html=`<div class="tag" style="display:flex;align-items:center;gap:.5rem">${item.tag} <span style="font-size:.65rem;color:var(--ink-dim)">· ${unitObj.name}</span></div>
+    <h2>${item.title}</h2>
+    <div class="meta">${meta}</div>
+    <hr class="divider">
+    <section><h4>Overview</h4><p>${item.summary}</p></section>
+    ${item.holding?`<section><h4>Holding</h4><p>${item.holding}</p></section>`:''}
+    <section><h4>Significance for AP Gov</h4><p>${item.significance}</p></section>
+    <section><h4>Key Points</h4><p>${item.keyPoints.map(k=>'• '+k).join('<br>')}</p></section>
+    <section><h4>Keywords</h4><div class="kws">${(item.keywords||[]).map(k=>`<span class="kw">${k}</span>`).join('')}</div></section>`;
+  }
+  html+=`<button class="modal-mastery-btn ${mk?'on':''}" id="modal-mb" onclick="toggleModalMastery('${id}')">${mk?'✓ Mastered':'Mark as Mastered'}</button>`;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal').classList.add('open');
+}
+function toggleModalMastery(id){
+  toggleMastered(id);
+  const mk=isMastered(id);
+  const btn=document.getElementById('modal-mb');
+  if(btn){btn.textContent=mk?'✓ Mastered':'Mark as Mastered';btn.classList.toggle('on',mk)}
+}
+function closeModalBg(e){if(e.target===document.getElementById('modal')) closeModal()}
+function closeModal(){document.getElementById('modal').classList.remove('open');currentModalId=null}
+
+// ════════════════════════════════════════════════════
+//  GLOSSARY
+// ════════════════════════════════════════════════════
+let gUnit='all',gSearch='',gMasteredOnly=false;
+function renderGlossary(){
+  const terms=TERMS.filter(t=>(gUnit==='all'||t.unit===gUnit)&&
+    (!gSearch||(t.term.toLowerCase().includes(gSearch)||t.def.toLowerCase().includes(gSearch)))&&
+    (!gMasteredOnly||isMastered(t.id)));
+  const unitObj=gUnit==='all'?null:UNITS.find(u=>u.id===gUnit);
+  let html=filterBar(gUnit,'setGUnit',`<button class="chip ${gMasteredOnly?'active':''}" data-unit="all" onclick="toggleGMastered()" style="${gMasteredOnly?'background:var(--green);border-color:var(--green);color:#fff':''}">${gMasteredOnly?'★ Mastered Only':'★ Mastered Only'}</button>`);
+  html+=`<div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search terms or definitions..." value="${escH(gSearch)}" oninput="setGSearch(this.value)"></div>`;
+  html+=`<div class="terms-count">Showing <strong>${terms.length}</strong> of ${TERMS.length} terms · <strong>${mastered.size}</strong> mastered total</div>`;
+  html+=`<div class="terms-grid">`;
+  terms.forEach(t=>{
+    const uo=UNITS.find(u=>u.id===t.unit);
+    const mk=isMastered(t.id);
+    html+=`<div class="term-card" data-unit="${t.unit}">
+      <div class="term-card-header">
+        <div>
+          <div class="term-unit"><span class="udot ${t.unit}-dot"></span>${uo.name}</div>
+          <div class="term-name">${highlight(t.term,gSearch)}</div>
+        </div>
+        <button class="star-btn ${mk?'on':''}" onclick="toggleTermMastery('${t.id}',this)" title="${mk?'Unmark':'Mark as mastered'}">${mk?'★':'☆'}</button>
+      </div>
+      <div class="term-def">${highlight(t.def,gSearch)}</div>
+      ${t.ex?`<div class="term-example">${t.ex}</div>`:''}
+    </div>`;
+  });
+  html+=`</div>`;
+  document.getElementById('page-glossary').innerHTML=html;
+}
+function setGUnit(u){gUnit=u;renderGlossary()}
+function setGSearch(v){gSearch=v.toLowerCase();renderGlossary()}
+function toggleGMastered(){gMasteredOnly=!gMasteredOnly;renderGlossary()}
+function toggleTermMastery(id,btn){
+  toggleMastered(id);
+  const mk=isMastered(id);
+  btn.textContent=mk?'★':'☆';
+  btn.classList.toggle('on',mk);
+}
+function highlight(text,search){
+  if(!search) return text;
+  const re=new RegExp('('+escRe(search)+')','gi');
+  return text.replace(re,'<mark style="background:rgba(201,168,76,.25);color:var(--gold-light);border-radius:2px">$1</mark>');
+}
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ════════════════════════════════════════════════════
+//  FLASHCARDS
+// ════════════════════════════════════════════════════
+let fcUnit='all',fcType='all',fcUnmasteredOnly=false,fcItems=[],fcIdx=0,fcFlipped=false;
+function buildFCItems(){
+  let pool=ALL_ITEMS.filter(i=>(fcUnit==='all'||i.unit===fcUnit)&&(fcType==='all'||i.type===fcType)&&(!fcUnmasteredOnly||!isMastered(i.id)));
+  fcItems=[...pool];fcIdx=0;fcFlipped=false;
+}
+function shuffleArr(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]};return arr}
+function renderFC(){
+  buildFCItems();
+  let html=filterBar(fcUnit,'setFCUnit');
+  html+=`<div class="fc-controls-top">`;
+  const types=[{id:'all',label:'All Types'},{id:'doc',label:'Docs'},{id:'case',label:'Cases'},{id:'term',label:'Terms'}];
+  types.forEach(t=>{html+=`<button class="fc-toggle ${fcType===t.id?'active':''}" onclick="setFCType('${t.id}')">${t.label}</button>`});
+  html+=`<button class="fc-toggle ${fcUnmasteredOnly?'active':''}" onclick="toggleFCUnmastered()">Unmastered Only</button>`;
+  html+=`<button class="fc-toggle" onclick="shuffleFCDeck()">⇄ Shuffle</button>`;
+  html+=`</div>`;
+  const el=document.getElementById('page-flashcards');
+  el.innerHTML=html+'<div class="flashcard-area" id="fc-area"></div>';
+  renderFCCard();
+}
+function renderFCCard(){
+  const area=document.getElementById('fc-area');
+  if(!area) return;
+  if(fcItems.length===0){area.innerHTML=`<div class="fc-empty"><strong>🎉 All mastered!</strong>You've mastered all items in this set. Try a different filter or take the quiz!</div>`;return}
+  const item=fcItems[fcIdx];
+  const isTerm=item.type==='term';
+  const unitObj=UNITS.find(u=>u.id===item.unit);
+  const front_kws=isTerm?[]:(item.keywords||[]).slice(0,4);
+  const backText=isTerm?item.def:(item.type==='case'&&item.holding?item.holding:item.summary);
+  const pct=((fcIdx+1)/fcItems.length*100).toFixed(0);
+  const mk=isMastered(item.id);
+  const ucolor=`var(--${item.unit})`;
+  area.innerHTML=`
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>Card ${fcIdx+1} of ${fcItems.length}</span><span>${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="flashcard-scene" onclick="flipFC()">
+      <div class="flashcard-inner ${fcFlipped?'flipped':''}">
+        <div class="flashcard-face front">
+          <div class="fc-unit-bar" style="background:${ucolor}"></div>
+          <div class="fc-tag">${isTerm?unitObj.full:item.tag} · ${unitObj.name}</div>
+          <h2>${isTerm?item.term:item.title}</h2>
+          ${!isTerm&&item.year?`<div class="fc-meta">${item.year}${item.type==='doc'?' · '+item.author:''}</div>`:''}
+          ${front_kws.length?`<div class="kws" style="justify-content:center;margin-top:.5rem">${front_kws.map(k=>`<span class="kw">${k}</span>`).join('')}</div>`:''}
+        </div>
+        <div class="flashcard-face back">
+          <div class="fc-unit-bar" style="background:${ucolor}"></div>
+          <div class="fc-tag">${isTerm?'Definition':(item.type==='case'&&item.holding?'Holding':'Key Takeaway')}</div>
+          <p>${backText}</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip-hint">↻ Click card to flip</div>
+    <div class="fc-nav-row">
+      <button class="fc-btn" onclick="fcNav(-1)" ${fcIdx===0?'disabled':''}>← Prev</button>
+      <span class="fc-counter">${fcIdx+1} / ${fcItems.length}</span>
+      <button class="fc-btn" onclick="fcNav(1)" ${fcIdx===fcItems.length-1?'disabled':''}>Next →</button>
+    </div>
+    <div class="fc-mastery-row">
+      <button class="fc-got-it ${mk?'on':''}" onclick="fcMastery(true)">✓ Got It</button>
+      <button class="fc-still-learning" onclick="fcMastery(false)">✗ Still Learning</button>
+    </div>`;
+}
+function flipFC(){fcFlipped=!fcFlipped;const inner=document.querySelector('.flashcard-inner');if(inner) inner.classList.toggle('flipped',fcFlipped)}
+function fcNav(dir){fcIdx=Math.max(0,Math.min(fcItems.length-1,fcIdx+dir));fcFlipped=false;renderFCCard()}
+function fcMastery(learned){
+  const item=fcItems[fcIdx];
+  if(learned&&!isMastered(item.id)) toggleMastered(item.id);
+  else if(!learned&&isMastered(item.id)) toggleMastered(item.id);
+  if(fcUnmasteredOnly&&learned){fcItems.splice(fcIdx,1);fcIdx=Math.min(fcIdx,fcItems.length-1);}
+  fcFlipped=false;renderFCCard();
+}
+function setFCUnit(u){fcUnit=u;renderFC()}
+function setFCType(t){fcType=t;renderFC()}
+function toggleFCUnmastered(){fcUnmasteredOnly=!fcUnmasteredOnly;renderFC()}
+function shuffleFCDeck(){buildFCItems();shuffleArr(fcItems);renderFCCard()}
+
+// ════════════════════════════════════════════════════
+//  QUIZ
+// ════════════════════════════════════════════════════
+let quizUnit='all',quizItems=[],quizQ=0,quizScore=0,quizAnswered=false,quizLen=10;
+function renderQuizStart(){
+  document.getElementById('page-quiz').innerHTML=
+    filterBar(quizUnit,'setQuizUnit')+
+    `<div style="max-width:660px;margin:0 auto">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.6rem;margin-bottom:1rem">
+        <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.7rem">Quiz Settings</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+          <span style="font-size:.82rem;color:var(--ink-dim);align-self:center">Questions:</span>
+          ${[5,10,15,20].map(n=>`<button class="fc-toggle ${quizLen===n?'active':''}" onclick="setQL(${n})">${n}</button>`).join('')}
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span style="font-size:.82rem;color:var(--ink-dim);align-self:center">Include:</span>
+          <button class="fc-toggle active" id="qinc-stim" onclick="toggleQType(this,'stim')">AP Stimulus</button>
+          <button class="fc-toggle active" id="qinc-term" onclick="toggleQType(this,'term')">Terms</button>
+          <button class="fc-toggle active" id="qinc-doc" onclick="toggleQType(this,'doc')">Documents</button>
+          <button class="fc-toggle active" id="qinc-case" onclick="toggleQType(this,'case')">Cases</button>
+        </div>
+      </div>
+      <button onclick="startQuiz()" style="background:var(--gold);color:#0d1117;border:none;border-radius:8px;padding:.8rem 2.2rem;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;display:block;margin:0 auto">Start Quiz →</button>
+    </div>`;
+}
+let qInc={stim:true,term:true,doc:true,case:true};
+function toggleQType(btn,t){qInc[t]=!qInc[t];btn.classList.toggle('active',qInc[t])}
+function setQL(n){quizLen=n;document.querySelectorAll('#page-quiz .fc-controls-top .fc-toggle').forEach(b=>{});renderQuizStart()}
+function setQuizUnit(u){quizUnit=u;renderQuizStart()}
+
+function startQuiz(){
+  // Build pool of questions
+  const pool=[];
+  // Stimulus questions
+  if(qInc.stim){
+    const sq=STIMULUS_QS.filter(q=>quizUnit==='all'||q.unit===quizUnit);
+    pool.push(...sq.map(q=>({...q,qtype:'stimulus'})));
+  }
+  // Concept questions from docs, cases, terms
+  const items=ALL_ITEMS.filter(i=>(quizUnit==='all'||i.unit===quizUnit)&&qInc[i.type]);
+  items.forEach(item=>{pool.push({...item,qtype:'item'})});
+
+  shuffleArr(pool);
+  quizItems=pool.slice(0,Math.min(quizLen,pool.length));
+  quizQ=0;quizScore=0;quizAnswered=false;
+  renderQuizQ();
+}
+
+let currentQ=null;
+
+function renderQuizQ(){
+  if(quizQ>=quizItems.length){showQuizResults();return}
+  const raw=quizItems[quizQ];
+  let q;
+  if(raw.qtype==='stimulus'){
+    q={...raw,options:shuffleArr([...raw.options])};
+  } else {
+    q=generateQ(raw,ALL_ITEMS.filter(i=>i.type===raw.type));
+  }
+  currentQ=q;
+  quizAnswered=false;
+  const bar=`<div style="height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;flex:1"><div style="height:100%;width:${(quizQ/quizItems.length*100)}%;background:var(--gold);border-radius:2px;transition:width .3s"></div></div>`;
+  const stimHtml=raw.stimulus?`<div class="quiz-stimulus">${raw.stimulus}<span class="quiz-stimulus-source">— ${raw.source}</span></div>`:'';
+  const optHtml=q.options.map((opt,i)=>
+    `<button class="quiz-option" id="qopt${i}" onclick="selectOption(this)">${opt}</button>`
+  ).join('');
+  document.getElementById('page-quiz').innerHTML=`<div class="quiz-area">
+    <div class="quiz-header">${bar}<div class="quiz-score-display">Score: <strong>${quizScore}/${quizQ}</strong></div></div>
+    <div class="quiz-question-card">
+      <div class="quiz-q-label">Question ${quizQ+1} of ${quizItems.length} · ${raw.qtype==='stimulus'?'AP Stimulus':UNITS.find(u=>u.id===raw.unit)?.name||''}</div>
+      ${stimHtml}
+      <div class="quiz-q-text">${q.question}</div>
+    </div>
+    <div class="quiz-options">${optHtml}</div>
+    <div class="quiz-feedback" id="qfb"></div>
+    <button class="quiz-submit-btn" id="qsubmit" onclick="submitAnswer()">Submit Answer</button>
+    <button class="quiz-next-btn" id="qnext" onclick="nextQ()">${quizQ+1===quizItems.length?'See Results →':'Next Question →'}</button>
+  </div>`;
+}
+
+function generateQ(item,pool){
+  const isTerm=item.type==='term';
+  if(isTerm){
+    // Either: show definition → pick the matching term name
+    //     or: show term name → pick the correct full definition
+    const flip=Math.random()<0.5;
+    const others=shuffleArr(pool.filter(i=>i.id!==item.id)).slice(0,3);
+    if(flip){
+      // Answer choices are term names (always short)
+      const question=`Which term matches this definition?\n\n"${item.def}"`;
+      const answer=item.term;
+      const wrongAnswers=others.map(o=>o.term);
+      return{question,answer,options:shuffleArr([answer,...wrongAnswers]),explanation:item.def+(item.ex?'\n\nExample: '+item.ex:'')};
+    } else {
+      // Answer choices are full definitions (may be long — that's fine)
+      const question=`What does "${item.term}" mean in AP Government?`;
+      const answer=item.def;
+      const wrongAnswers=others.map(o=>o.def);
+      return{question,answer,options:shuffleArr([answer,...wrongAnswers]),explanation:item.def+(item.ex?'\n\nExample: '+item.ex:'')};
+    }
+  } else {
+    const modes=['significance','year','keyword','holding'];
+    const mode=modes[Math.floor(Math.random()*modes.length)];
+    const others=shuffleArr(pool.filter(i=>i.id!==item.id)).slice(0,3);
+    if(mode==='year'){
+      const q=`In what year was "${item.title}" ${item.type==='doc'?'written/ratified':'decided'}?`;
+      const yr=item.year;
+      const wrongs=[yr-3,yr+4,yr-8].map(String);
+      return{question:q,answer:String(yr),options:shuffleArr([String(yr),...wrongs]),explanation:item.summary};
+    }
+    if(mode==='keyword'&&item.keywords?.length){
+      const kw=item.keywords[Math.floor(Math.random()*item.keywords.length)];
+      return{question:`Which document or case is most closely associated with the concept of "${kw}"?`,answer:item.title,options:shuffleArr([item.title,...others.map(o=>o.title)]),explanation:item.significance||item.summary};
+    }
+    if(mode==='holding'&&item.holding){
+      // Full holding text in the question; answer choices are titles (always short)
+      return{question:`Which case produced this ruling?\n\n"${item.holding}"`,answer:item.title,options:shuffleArr([item.title,...others.map(o=>o.title)]),explanation:item.significance};
+    }
+    // Significance mode: full significance text in the question; answer choices are titles
+    return{question:`Which document or case is best described by the following?\n\n"${item.significance||item.summary}"`,answer:item.title,options:shuffleArr([item.title,...others.map(o=>o.title)]),explanation:item.significance||item.summary};
+  }
+}
+
+function selectOption(btn){
+  if(quizAnswered) return;
+  document.querySelectorAll('.quiz-option').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const sub=document.getElementById('qsubmit');
+  if(sub) sub.classList.add('ready');
+}
+function submitAnswer(){
+  if(quizAnswered||!currentQ) return;
+  const selected=document.querySelector('.quiz-option.selected');
+  if(!selected) return;
+  quizAnswered=true;
+  const chosen=selected.textContent.trim();
+  const answer=currentQ.answer.trim();
+  const correct=chosen===answer;
+  if(correct) quizScore++;
+  document.querySelectorAll('.quiz-option').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.trim()===answer) b.classList.add('correct');
+  });
+  if(!correct) selected.classList.add('wrong');
+  selected.classList.remove('selected');
+  const fb=document.getElementById('qfb');
+  fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong><br><br>${currentQ.explanation.replace(/\n/g,'<br>')}`;
+  fb.classList.add('show');
+  const sub=document.getElementById('qsubmit');
+  if(sub) sub.style.display='none';
+  document.getElementById('qnext').classList.add('show');
+}
+function nextQ(){quizQ++;renderQuizQ()}
+function showQuizResults(){
+  const pct=Math.round(quizScore/quizItems.length*100);
+  const grade=pct>=90?5:pct>=75?4:pct>=60?3:pct>=45?2:1;
+  const gc=pct>=75?'var(--green)':pct>=60?'var(--gold)':'var(--red)';
+  const msg=pct>=90?'Outstanding — AP ready!':pct>=75?'Strong performance.':pct>=60?'Good foundation — keep reviewing!':'Keep studying — you can do this!';
+  document.getElementById('page-quiz').innerHTML=`<div class="quiz-results">
+    <div class="result-grade" style="color:${gc}">${quizScore}/${quizItems.length}</div>
+    <h2>${pct}%</h2>
+    <p style="color:${gc};font-weight:600;font-size:.95rem;margin-bottom:.3rem">${msg}</p>
+    <p style="color:var(--ink-dim);font-size:.82rem">Predicted AP Score: <strong style="color:${gc}">~${grade}</strong></p>
+    <div style="margin-top:1.8rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <button class="restart-btn" onclick="startQuiz()">Retake Quiz</button>
+      <button class="restart-btn" onclick="navTo('glossary')">Study Terms</button>
+      <button class="restart-btn" onclick="navTo('flashcards')">Flashcards</button>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+//  PROGRESS
+// ════════════════════════════════════════════════════
+function renderProgress(){
+  const totalMastered=mastered.size;
+  const pct=Math.round(totalMastered/TOTAL*100);
+  const circumference=2*Math.PI*40;
+  const offset=circumference-(pct/100)*circumference;
+
+  let html=`<div class="progress-page">
+    <div class="overall-card">
+      <div class="overall-ring">
+        <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="40"/>
+          <circle class="ring-fg" cx="50" cy="50" r="40" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+        </svg>
+        <div class="overall-pct">${pct}%</div>
+      </div>
+      <div class="overall-stats">
+        <h2>Overall Mastery</h2>
+        <p>${totalMastered} of ${TOTAL} items mastered across all units</p>
+        <div class="stat-row">
+          <div class="stat-item"><div class="stat-n">${DOCS.length}</div><div class="stat-l">Documents</div></div>
+          <div class="stat-item"><div class="stat-n">${CASES.length}</div><div class="stat-l">Cases</div></div>
+          <div class="stat-item"><div class="stat-n">${TERMS.length}</div><div class="stat-l">Terms</div></div>
+        </div>
+      </div>
+    </div>`;
+
+  // Per-unit breakdown
+  UNITS.forEach(unit=>{
+    const unitItems=ALL_ITEMS.filter(i=>i.unit===unit.id);
+    const um=unitItems.filter(i=>isMastered(i.id)).length;
+    const up=unitItems.length>0?Math.round(um/unitItems.length*100):0;
+    html+=`<div class="unit-progress-card">
+      <div class="upc-header">
+        <div class="upc-name"><span class="udot ${unit.id}-dot"></span>${unit.name}: ${unit.full}</div>
+        <div class="upc-count">${um}/${unitItems.length} · ${up}%</div>
+      </div>
+      <div class="upc-bar"><div class="upc-fill" style="width:${up}%;background:var(--${unit.id})"></div></div>
+      <div class="upc-actions">
+        <button class="upc-action" onclick="navToUnit('flashcards','${unit.id}')">Flashcards →</button>
+        <button class="upc-action" onclick="navToUnit('glossary','${unit.id}')">Terms →</button>
+        <button class="upc-action" onclick="navToUnit('quiz','${unit.id}')">Quiz →</button>
+      </div>
+    </div>`;
+  });
+
+  // Weak items (not mastered docs/cases only — too many terms to list all)
+  const weak=ALL_ITEMS.filter(i=>!isMastered(i.id)&&i.type!=='term').slice(0,8);
+  if(weak.length){
+    html+=`<div class="weak-section"><h3>To Review (Documents & Cases)</h3>`;
+    weak.forEach(item=>{
+      const uo=UNITS.find(u=>u.id===item.unit);
+      html+=`<div class="weak-item">
+        <span class="udot ${item.unit}-dot"></span>
+        <span class="weak-item-name" style="cursor:pointer" onclick="openModal('${item.id}')">${item.title}</span>
+        <span class="weak-item-type">${uo.name}</span>
+        <span class="weak-item-type">${item.type}</span>
+      </div>`;
+    });
+    html+=`</div>`;
+  } else {
+    html+=`<div class="weak-section"><p style="color:var(--green);font-size:.88rem">✓ You've mastered all required documents and cases!</p></div>`;
+  }
+
+  html+=`<div style="margin-top:2rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center">
+    <button class="clear-btn" onclick="confirmClear()">Reset All Mastery</button>
+    <span style="font-size:.75rem;color:var(--ink-dim)">Mastery is saved in your browser automatically.</span>
+  </div></div>`;
+  document.getElementById('page-progress').innerHTML=html;
+}
+function navToUnit(page,unit){
+  if(page==='flashcards'){fcUnit=unit}
+  if(page==='glossary'){gUnit=unit}
+  if(page==='quiz'){quizUnit=unit}
+  showPage(page);
+}
+function confirmClear(){
+  if(confirm('Reset all mastery progress? This cannot be undone.')){clearMastery();renderProgress()}
+}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+showPage('browse');
+</script>
+</body>
+</html>
